@@ -1,0 +1,101 @@
+// Grimtide Island field guide: everything the map shows lives in this file.
+//
+// Add a creature: put it in CREATURES (img is optional) and add its id to its area's `creatures` list.
+//   Each new creature fills one of the area's "Not discovered yet" slots, so lower that area's `unknown` by one.
+// Add a plant: put it in the area's `plants` list as { name: '...', text: '...' }.
+// Places are pinned on the map with x, y in map units (the island is about 260 wide).
+
+window.GRIMTIDE = {
+  island: {
+    name: 'Grimtide Island',
+    intro: 'An island far out at sea, and everything that lives on it.',
+  },
+
+  areas: [
+    {
+      id: 'mountains', name: 'The Mountains', where: 'North',
+      text: 'Bare rock and boulder fields across the top of the island. The river starts up here.',
+      notes: { Ground: 'Rock, loose stones and boulder fields', Water: 'Cold streams that feed the river', Weather: 'Windy, with fog most mornings' },
+      creatures: ['bolf'], unknown: 2, plants: [],
+    },
+    {
+      id: 'jungle', name: 'The Jungle', where: 'Middle',
+      text: 'Thick forest in the middle of the island, with the river running right through it.',
+      notes: { Ground: 'Tall palms, ferns and roots', Water: 'The river and the waterfall', Weather: 'Hot, wet and still' },
+      creatures: ['glama', 'norkleian'], unknown: 2, plants: [],
+    },
+    {
+      id: 'swamp', name: 'The Swamp', where: 'West',
+      text: 'Flooded forest where the river slows down and spreads out.',
+      notes: { Ground: 'Mangrove roots and deep mud', Water: 'Shallow, murky and everywhere', Weather: 'Muggy and full of insects' },
+      creatures: ['spurodon', 'nezpe'], unknown: 2, plants: [],
+    },
+    {
+      id: 'grassland', name: 'The Grassland', where: 'East',
+      text: 'Open grass and low hills that roll down to the east coast.',
+      notes: { Ground: 'Tall grass and low hills', Water: 'A few small streams', Weather: 'Dry, with windy afternoons' },
+      creatures: ['girafitch'], unknown: 3, plants: [],
+    },
+    {
+      id: 'desert', name: 'The Desert', where: 'South',
+      text: 'Dunes across the whole south of the island.',
+      notes: { Ground: 'Sand dunes and dry flats', Water: 'Almost none', Weather: 'Hot days and cold nights' },
+      creatures: ['spinosqualus', 'bemba', 'wombattasurus'], unknown: 2, plants: [],
+    },
+    {
+      id: 'beaches', name: 'The Beaches', where: 'All the way around',
+      text: 'A ring of sand around the whole island. Not everything that looks like a bush is a bush.',
+      notes: { Ground: 'Sand, driftwood and beach plants', Water: 'Tide pools', Weather: 'Sea breeze' },
+      creatures: ['corks'], unknown: 2, plants: [],
+    },
+    {
+      id: 'ocean', name: 'The Ocean', where: 'Around the island',
+      text: 'Deep water on every side. The northeast is marked off-limits on every military map.',
+      notes: { Ground: 'Open sea', Water: 'Deep and cold', Weather: 'Changes fast' },
+      creatures: [], unknown: 3, plants: [],
+    },
+  ],
+
+  creatures: {
+    bolf: { name: 'Bolf', area: 'mountains', short: 'Bear-sized', img: 'bolf',
+      text: 'Its scales match the boulders on the peaks almost perfectly. It stays still until something walks too close.' },
+    glama: { name: 'Glama', area: 'jungle', short: 'Llama-like grazer', img: 'glama',
+      text: 'A long-necked grazer that feeds on the jungle floor and lifts its head at the smallest sound.' },
+    norkleian: { name: 'Norkleian', area: 'jungle', short: 'Walks on two legs or four', img: 'nork',
+      text: 'The bumps on its neck are air sacs. It has a nose on each shoulder and two-fingered hands.' },
+    spurodon: { name: 'Spurodon', area: 'swamp', short: 'Amphibian swamp crawler', img: 'spurodon',
+      text: 'It walks like a crocodile and has grass growing on its back. Most of the time, only its eyes show above the water.' },
+    nezpe: { name: 'Nezpe', area: 'swamp', short: 'Tree climber', img: null,
+      text: 'Climbs the swamp trees. Its bare, wrinkly skin looks like a naked mole rat\u2019s.' },
+    girafitch: { name: 'Girafitch', area: 'grassland', short: 'Yellow and brown', img: 'girafitch',
+      text: 'Long legs, a long neck, and usually seen in small groups out on the open grass.' },
+    spinosqualus: { name: 'Spinosqualus', area: 'desert', short: 'Walks on its back legs', img: 'spino',
+      text: 'Pale fins where front legs would be, and a sail of quills along its tail that shows above the dune ridges.' },
+    bemba: { name: 'Bemba', area: 'desert', short: 'Big insect-like creature', img: 'bemba',
+      text: 'Walks on one pair of horse-hoof legs. Its long neck splits into two spiked clubs it uses to balance, and it has three larva-like eyes.' },
+    wombattasurus: { name: 'Wombattasurus', area: 'desert', short: 'Burrower', img: 'wombat',
+      text: 'Lives underground and bursts out of its burrow without warning.' },
+    corks: { name: 'Corks', area: 'beaches', short: 'Ambush hunter', img: 'corks',
+      text: 'Hides on the beaches disguised as a tasty-looking plant, then strikes. Built a lot like a raptor.' },
+  },
+
+  places: {
+    'radio-tower': { name: 'Radio tower', area: 'mountains', x: 150, y: 74, img: 'tower', text: 'A metal mast on the highest ridge. Still standing, still silent.' },
+    'lookout': { name: 'Lookout post', area: 'mountains', x: 266, y: 92, img: 'lookout', text: 'A concrete post that looks out over the sea to the northeast.' },
+    'waterfall-cave': { name: 'Waterfall cave', area: 'jungle', x: 175, y: 116, text: 'Where the river drops out of the mountains and into the jungle.' },
+    'bunker': { name: 'Bunker B-7', area: 'jungle', x: 198, y: 160, img: 'bunker', text: 'A blast door half swallowed by roots. It is shut tight.' },
+    'ruins': { name: 'Old stone ruins', area: 'jungle', x: 172, y: 206, text: 'Older than anything else on the island. Nobody knows who built them.' },
+    'research-camp': { name: 'Research camp', area: 'swamp', x: 90, y: 172, text: 'Tents and crates, left behind in a hurry.' },
+    'jeep': { name: 'Sunken jeep', area: 'swamp', x: 114, y: 228, text: 'A military jeep, half under the water where the river ends.' },
+    'lighthouse': { name: 'Lighthouse and pier', area: 'grassland', x: 300, y: 158, text: 'On the east coast. The only place a boat can tie up.' },
+    'plane': { name: 'Crashed cargo plane', area: 'desert', x: 214, y: 262, img: 'plane', text: 'Its tail still sticks up out of the dunes.' },
+    'fuel-depot': { name: 'Fuel depot', area: 'desert', x: 150, y: 284, text: 'Rows of fuel drums baking in the sun.' },
+    'shipwreck': { name: 'Shipwreck', area: 'beaches', x: 80, y: 276, img: 'wreck', text: 'A rusted hull stuck on the southwest shore.' },
+    'blast-site': { name: 'Blast site', area: 'ocean', x: 345, y: 45, img: 'blast', text: 'Off the northeast coast. Watch the trailer to see why.' },
+  },
+
+  links: {
+    trailer: 'https://www.youtube.com/watch?v=Id7nrjgzcRc',
+    github: 'https://github.com/TtGamer15/no-paws-land',
+  },
+};
