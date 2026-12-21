@@ -3,6 +3,7 @@
 // Add a creature: put it in CREATURES (img is optional) and add its id to its area's `creatures` list.
 //   Each new creature fills one of the area's "Not discovered yet" slots, so lower that area's `unknown` by one.
 // Add a plant: put it in the area's `plants` list as { name: '...', text: '...' }.
+// A creature's picture is img/<img>.webp; its size is shown next to a fox (0.97 m tall).
 // Places are pinned on the map with x, y in map units (the island is about 260 wide).
 
 window.GRIMTIDE = {
@@ -57,25 +58,25 @@ window.GRIMTIDE = {
   ],
 
   creatures: {
-    bolf: { name: 'Bolf', area: 'mountains', short: 'Bear-sized', img: 'bolf',
+    bolf: { name: 'Bolf', area: 'mountains', short: 'Bear-sized', img: 'creatures/bolf', size: '1.75 m to the tips of its spikes',
       text: 'Its scales match the boulders on the peaks almost perfectly. It stays still until something walks too close.' },
-    glama: { name: 'Glama', area: 'jungle', short: 'Llama-like grazer', img: 'glama',
+    glama: { name: 'Glama', area: 'jungle', short: 'Llama-like grazer', img: 'creatures/glama', size: '2.42 m tall',
       text: 'A long-necked grazer that feeds on the jungle floor and lifts its head at the smallest sound.' },
-    norkleian: { name: 'Norkleian', area: 'jungle', short: 'Walks on two legs or four', img: 'nork',
+    norkleian: { name: 'Norkleian', area: 'jungle', short: 'Walks on two legs or four', img: 'creatures/norkleian', size: '1.9 m to the plates, about 6.2 m long',
       text: 'The bumps on its neck are air sacs. It has a nose on each shoulder and two-fingered hands.' },
-    spurodon: { name: 'Spurodon', area: 'swamp', short: 'Amphibian swamp crawler', img: 'spurodon',
+    spurodon: { name: 'Spurodon', area: 'swamp', short: 'Amphibian swamp crawler', img: 'creatures/spurodon', size: '0.83 m tall, about 5 m long',
       text: 'It walks like a crocodile and has grass growing on its back. Most of the time, only its eyes show above the water.' },
-    nezpe: { name: 'Nezpe', area: 'swamp', short: 'Tree climber', img: null,
+    nezpe: { name: 'Nezpe', area: 'swamp', short: 'Tree climber', img: 'creatures/nezpe', size: '0.97 m tall, about 2.5 m long',
       text: 'Climbs the swamp trees. Its bare, wrinkly skin looks like a naked mole rat\u2019s.' },
-    girafitch: { name: 'Girafitch', area: 'grassland', short: 'Yellow and brown', img: 'girafitch',
+    girafitch: { name: 'Girafitch', area: 'grassland', short: 'Yellow and brown', img: 'creatures/girafitch', size: '5.5 m tall',
       text: 'Long legs, a long neck, and usually seen in small groups out on the open grass.' },
-    spinosqualus: { name: 'Spinosqualus', area: 'desert', short: 'Walks on its back legs', img: 'spino',
+    spinosqualus: { name: 'Spinosqualus', area: 'desert', short: 'Walks on its back legs', img: 'creatures/spinosqualus', size: '2.4 m to the crest, about 7.4 m long',
       text: 'Pale fins where front legs would be, and a sail of quills along its tail that shows above the dune ridges.' },
-    bemba: { name: 'Bemba', area: 'desert', short: 'Big insect-like creature', img: 'bemba',
+    bemba: { name: 'Bemba', area: 'desert', short: 'Big insect-like creature', img: 'creatures/bemba', size: '0.6 m at the shoulder, 2.2 m to the clubs, about 4.3 m long',
       text: 'Walks on one pair of horse-hoof legs. Its long neck splits into two spiked clubs it uses to balance, and it has three larva-like eyes.' },
-    wombattasurus: { name: 'Wombattasurus', area: 'desert', short: 'Burrower', img: 'wombat',
+    wombattasurus: { name: 'Wombattasurus', area: 'desert', short: 'Burrower', img: 'creatures/wombattasurus', size: '1.56 m tall',
       text: 'Lives underground and bursts out of its burrow without warning.' },
-    corks: { name: 'Corks', area: 'beaches', short: 'Ambush hunter', img: 'corks',
+    corks: { name: 'Corks', area: 'beaches', short: 'Ambush hunter', img: 'creatures/corks', size: '1.98 m to the crest, about 4 m long',
       text: 'Hides on the beaches disguised as a tasty-looking plant, then strikes. Built a lot like a raptor.' },
   },
 

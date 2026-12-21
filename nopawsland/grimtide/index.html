@@ -375,6 +375,7 @@ dialog[open]{animation:pop .22s ease-out}
         <h2 id="popName">${esc(c.name)}</h2>
         <p class="where">${esc(c.short)}</p>
         <p>${esc(c.text)}</p>
+        ${c.size ? `<p class="soft">Size: ${esc(c.size)}. A fox is 0.97 m tall.</p>` : ''}
         ${c.img ? '' : '<p class="soft">Not filmed yet.</p>'}
       </div>`;
     if (!pop.open) pop.showModal();
