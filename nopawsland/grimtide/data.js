@@ -2,6 +2,7 @@
 //
 // Add a creature: put it in CREATURES (img is optional) and add its id to its area's `creatures` list.
 //   Each new creature fills one of the area's "Not discovered yet" slots, so lower that area's `unknown` by one (but always leave at least one).
+//   A creature that lives in two areas: add its id to both lists, and set `also` to the second area.
 // Add a plant: put it in the area's `plants` list as { name: '...', text: '...' }.
 // A creature's picture is img/<img>.webp; its size is shown next to a fox (0.97 m tall).
 // Places are pinned on the map with x, y in map units (the island is about 260 wide).
@@ -29,13 +30,13 @@ window.GRIMTIDE = {
       id: 'swamp', name: 'The Swamp', where: 'West',
       text: 'Flooded forest where the river slows down and spreads out.',
       notes: { Ground: 'Mangrove roots and deep mud', Water: 'Shallow, murky and everywhere', Weather: 'Muggy and full of insects' },
-      creatures: ['spurodon', 'nezpe', 'axolotter', 'pirhino', 'lumbug', 'frogonfly', 'mosskeeto'], unknown: 1, plants: [],
+      creatures: ['spurodon', 'nezpe', 'axolotter', 'pirhino', 'lumbug', 'frogonfly', 'mosskeeto', 'scrumbling'], unknown: 1, plants: [],
     },
     {
       id: 'grassland', name: 'The Grassland', where: 'East',
       text: 'Open grass and low hills that roll down to the east coast.',
       notes: { Ground: 'Tall grass and low hills', Water: 'A few small streams', Weather: 'Dry, with windy afternoons' },
-      creatures: ['girafitch', 'kirrook', 'hedgehare', 'dodillo', 'ladybuck'], unknown: 1, plants: [],
+      creatures: ['girafitch', 'kirrook', 'hedgehare', 'dodillo', 'ladybuck', 'scrumbling'], unknown: 1, plants: [],
     },
     {
       id: 'desert', name: 'The Desert', where: 'South',
@@ -138,6 +139,8 @@ window.GRIMTIDE = {
       text: 'Half dolphin, half songbird. It races boats, leaps right over the waves and whistles while it does it.' },
     sharkupine: { name: 'Sharkupine', area: 'ocean', short: 'Shark with a mane of quills', img: 'creatures/sharkupine', size: '1.7 m long',
       text: 'Its quills lie flat while it swims. If they are standing up, it has already seen you.' },
+    scrumbling: { name: 'Scrumbling', area: 'grassland', also: 'swamp', short: 'Hides as a purple plant', img: 'creatures/scrumbling', size: '0.5 m tall, about 0.76 m long',
+      text: 'Friendly, but very jumpy. When it hears something it drops flat, folds its leaves over its head and turns into a purple plant with one pink flower. Step on that plant and it leaps up swinging its claws. It doesn\u2019t mean to.' },
   },
 
   places: {

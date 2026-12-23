@@ -371,7 +371,7 @@ dialog[open]{animation:pop .22s ease-out}
     $('popIn').innerHTML = `
       ${c.img ? `<img src="img/${c.img}.webp" alt="${esc(c.name)}" width="480" height="360">` : `<div class="ph" style="background:var(--${a.id});color:var(--night)">?</div>`}
       <div class="in">
-        <button class="inarea" data-area="${a.id}"><i style="background:var(--${a.id})"></i>${esc(a.name)}</button>
+        <button class="inarea" data-area="${a.id}"><i style="background:var(--${a.id})"></i>${esc(a.name)}</button>${c.also ? ` <button class="inarea" data-area="${c.also}"><i style="background:var(--${c.also})"></i>${esc(AREA[c.also].name)}</button>` : ''}
         <h2 id="popName">${esc(c.name)}</h2>
         <p class="where">${esc(c.short)}</p>
         <p>${esc(c.text)}</p>
