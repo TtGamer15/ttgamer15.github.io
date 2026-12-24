@@ -37,7 +37,8 @@ h1:focus,h2:focus{outline:none}
 .slim{display:none}
 .btn:disabled{background:var(--night2);color:var(--muted);cursor:default}
 
-main{max-width:1040px;margin:0 auto;padding:28px 20px 40px}
+main{max-width:1040px;margin:0 auto;padding:28px 20px 0}
+#start,#end{padding-bottom:40px}
 
 /* start */
 .start{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;padding-top:16px}
@@ -58,14 +59,14 @@ main{max-width:1040px;margin:0 auto;padding:28px 20px 40px}
 .track i.done{background:var(--wrong)}
 .track i.now{background:var(--muted)}
 .count{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin:0 0 10px}
-#name{font:900 clamp(52px,9vw,92px)/.95 var(--display);margin:0 0 18px;overflow-wrap:anywhere}
+#name{font:900 clamp(52px,9vw,92px)/.95 var(--display);margin:0;overflow-wrap:anywhere}
 fieldset{border:0;margin:0;padding:0;min-width:0}
 legend{padding:0;font:800 22px/1.1 var(--display);margin:0 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;width:100%}
 legend small{font:400 14px/1.3 var(--body);color:var(--muted)}
 legend .tag{font:700 14px/1.3 var(--body)}
 .ok .tag{color:var(--right)} .no .tag{color:var(--wrong)}
 .pics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.trio{display:grid;grid-template-columns:.8fr 1.25fr 1.25fr;gap:20px;margin-top:22px}
+.trio{display:grid;grid-template-columns:1fr 1.2fr 1.2fr;gap:20px;margin-top:22px}
 .stack{display:grid;gap:8px}
 .opt{position:relative;display:block;cursor:pointer}
 .opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
@@ -96,13 +97,19 @@ legend .tag{font:700 14px/1.3 var(--body)}
 .checked .opt.is .pic .mk{background:var(--right);color:var(--night)}
 .checked .opt.bad .pic .mk{background:var(--wrong);color:var(--night)}
 
-.foot{position:sticky;bottom:0;margin:22px -20px 0;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:var(--night);border-top:2px solid var(--night2);display:flex;align-items:center;gap:16px}
+.foot{position:sticky;bottom:0;z-index:5;margin:22px -20px 0;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:var(--night);border-top:2px solid var(--night2);display:flex;align-items:center;gap:16px}
+.foot::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:22px;margin-bottom:2px;background:linear-gradient(rgba(28,11,85,0),var(--night));pointer-events:none}
 .foot p{margin:0;flex:1}
 .foot p strong{font:900 26px/1 var(--display);margin-right:8px}
 .foot .btn{min-width:150px}
-.told{margin-top:22px;padding:18px 20px;border-radius:14px;background:var(--night2)}
-.told p{margin:0;max-width:72ch}
-.told a{display:inline-block;margin-top:8px;font-weight:700}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 32px;align-items:center;margin:0 0 18px}
+.told{padding:14px 18px;border-radius:14px;background:var(--night2);font-size:15px;line-height:1.45}
+.told p{margin:0}
+.told p + p{margin-top:6px}
+.told .r{display:flex;gap:8px;align-items:flex-start;font-weight:700}
+.told .r svg{width:18px;height:18px;flex:none;margin-top:2px;display:block}
+.told .r span{color:var(--paper)}
+.told a{font-weight:700}
 
 /* results */
 #end h1{font:900 clamp(44px,7vw,76px)/.95 var(--display);margin:0 0 8px}
@@ -132,7 +139,7 @@ legend .tag{font:700 14px/1.3 var(--body)}
   .lens{max-width:none}
   .pics{grid-template-columns:1fr 1fr}
   .trio{grid-template-columns:1fr;gap:24px}
-  #name{margin-bottom:14px}
+  .top{grid-template-columns:1fr;gap:12px;margin-bottom:16px}
   .foot{margin:22px -16px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
   .foot .btn{min-width:120px}
   .foot p strong{display:block;margin:0 0 3px}
@@ -163,14 +170,13 @@ legend .tag{font:700 14px/1.3 var(--body)}
   <form id="ask" hidden>
     <div class="track" id="track" aria-hidden="true"></div>
     <p class="count"><span id="at"></span><span id="soFar"></span></p>
-    <h1 id="name" tabindex="-1"></h1>
+    <div class="top"><h1 id="name" tabindex="-1"></h1><div class="told" id="told" hidden></div></div>
     <fieldset data-k="pic"><legend>Which one is it?<span class="tag"></span></legend><div class="pics"></div></fieldset>
     <div class="trio">
       <fieldset data-k="home"><legend>Where does it live?<span class="tag"></span></legend><div class="stack"></div></fieldset>
       <fieldset data-k="clue"><legend>Which clue fits?<span class="tag"></span></legend><div class="stack"></div></fieldset>
       <fieldset data-k="size"><legend>How big is it?<small>A fox is 0.97 m tall</small><span class="tag"></span></legend><div class="stack"></div></fieldset>
     </div>
-    <div class="told" id="told" hidden></div>
     <div class="foot"><p id="say" aria-live="polite"></p><button class="btn" id="go">Check</button></div>
   </form>
 
@@ -217,6 +223,9 @@ legend .tag{font:700 14px/1.3 var(--body)}
   const isRight = (q, k, v) => k === 'home' ? homes(q.id).includes(v) : v === q.id;
   const words = (k, v) => k === 'home' ? AREA[v].name : k === 'clue' ? clue(v) : k === 'size' ? cap(C[v].size) : C[v].name;
   const score = (q) => KINDS.filter((k) => isRight(q, k, q.picks[k])).length;
+
+  const ic = (d, c) => svg(d).replace('class="mk"', `class="${c}"`);
+  const missLine = (q, k) => `<p class="r">${ic(NO, 'r')}<span>${LABEL[k]}: ${k === 'pic' ? `you picked ${esc(the(q.picks[k]))}` : `you said &ldquo;${esc(words(k, q.picks[k]))}&rdquo;, it&rsquo;s &ldquo;${esc(k === 'home' ? homeText(q.id) : words(k, q.id))}&rdquo;`}</span></p>`;
 
   let qs = [], at = 0, checked = false, mode = '';
   const show = (id) => { for (const s of ['start', 'ask', 'end']) $(s).hidden = s !== id; scrollTo(0, 0); };
@@ -270,11 +279,10 @@ legend .tag{font:700 14px/1.3 var(--body)}
     }
     const wrong = KINDS.filter((k) => !isRight(q, k, q.picks[k])).map((k) => LABEL[k].toLowerCase());
     $('say').innerHTML = `<strong>${n} of 4 right</strong>${wrong.length ? 'Missed: ' + wrong.join(', ') : 'You got everything'}`;
-    $('told').innerHTML = `<p>${esc(C[q.id].text)}</p>${C[q.id].also ? `<p>It lives in ${esc(homeText(q.id))}.</p>` : ''}<a href="./#creature-${q.id}" target="_blank" rel="noopener">See ${esc(the(q.id))} on the map</a>`;
+    $('told').innerHTML = `${KINDS.filter((k) => !isRight(q, k, q.picks[k])).map((k) => missLine(q, k)).join('')}<p>${esc(C[q.id].text)}</p>${C[q.id].also ? `<p>It lives in ${esc(homeText(q.id))}.</p>` : ''}<p><a href="./#creature-${q.id}" target="_blank" rel="noopener">See ${esc(the(q.id))} on the map</a></p>`;
     $('told').hidden = false;
     $('go').textContent = at + 1 < qs.length ? 'Next creature' : 'See your score'; $('go').focus({ preventScroll: true });
-    const miss = document.querySelector('fieldset.no');      // on a phone, bring the first mistake into view
-    if (miss) { const r = miss.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight - 90) miss.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+scrollTo({ top: 0, behavior: 'instant' });               // the name, what you missed and the description, all in one place
   };
   $('ask').onsubmit = (e) => { e.preventDefault(); if (!checked) { if (Object.keys(qs[at].picks).length === 4) check(); } else if (++at < qs.length) ask(); else end(); };
 
@@ -288,10 +296,9 @@ legend .tag{font:700 14px/1.3 var(--body)}
     $('again').hidden = !missed.length; $('again').textContent = missed.length === 1 ? `Try ${C[missed[0].id].name} again` : `Try the ${missed.length} you missed again`;
     $('fresh').className = missed.length ? 'btn quiet' : 'btn';
     $('per').innerHTML = KINDS.map((k) => `<li><b>${qs.filter((q) => isRight(q, k, q.picks[k])).length} of ${qs.length}</b><span>${{ pic: 'pictures', home: 'homes', clue: 'clues', size: 'sizes' }[k]}</span></li>`).join('');
-    const ic = (d, c) => svg(d).replace('class="mk"', `class="${c}"`);
     $('list').innerHTML = [...qs].sort((a, b) => score(a) - score(b)).map((q) => {
       const good = KINDS.filter((k) => isRight(q, k, q.picks[k])), bad = KINDS.filter((k) => !good.includes(k));
-      return `<li><img src="img/${C[q.id].img}.webp" alt="" loading="lazy" width="480" height="360"><div><h3>${esc(C[q.id].name)}</h3>${good.length ? `<p class="g">${ic(YES, 'g')}<span>Right: ${good.map((k) => LABEL[k].toLowerCase()).join(', ')}</span></p>` : ''}${bad.map((k) => `<p class="r">${ic(NO, 'r')}<span>${LABEL[k]}: ${k === 'pic' ? `you picked ${esc(the(q.picks[k]))}` : `you said &ldquo;${esc(words(k, q.picks[k]))}&rdquo;, it&rsquo;s &ldquo;${esc(k === 'home' ? homeText(q.id) : words(k, q.id))}&rdquo;`}</span></p>`).join('')}</div></li>`;
+      return `<li><img src="img/${C[q.id].img}.webp" alt="" loading="lazy" width="480" height="360"><div><h3>${esc(C[q.id].name)}</h3>${good.length ? `<p class="g">${ic(YES, 'g')}<span>Right: ${good.map((k) => LABEL[k].toLowerCase()).join(', ')}</span></p>` : ''}${bad.map((k) => missLine(q, k)).join('')}</div></li>`;
     }).join('');
     show('end'); $('endH').focus({ preventScroll: true });
   };
