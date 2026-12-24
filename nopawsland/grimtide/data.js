@@ -24,7 +24,7 @@ window.GRIMTIDE = {
       id: 'jungle', name: 'The Jungle', where: 'Middle',
       text: 'Thick forest in the middle of the island, with the river running right through it.',
       notes: { Ground: 'Tall palms, ferns and roots', Water: 'The river and the waterfall', Weather: 'Hot, wet and still' },
-      creatures: ['glama', 'norkleian', 'george', 'hootmoth', 'mantipede', 'toucanda', 'chamelopard', 'petalwing'], unknown: 1, plants: [],
+      creatures: ['glama', 'norkleian', 'george', 'hootmoth', 'mantipede', 'toucanda', 'chamelopard', 'petalwing', 'charth'], unknown: 1, plants: [],
     },
     {
       id: 'swamp', name: 'The Swamp', where: 'West',
@@ -48,13 +48,13 @@ window.GRIMTIDE = {
       id: 'beaches', name: 'The Beaches', where: 'All the way around',
       text: 'A ring of sand around the whole island. Not everything that looks like a bush is a bush.',
       notes: { Ground: 'Sand, driftwood and beach plants', Water: 'Tide pools', Weather: 'Sea breeze' },
-      creatures: ['corks', 'crabbit', 'puffinch', 'penguana'], unknown: 1, plants: [],
+      creatures: ['corks', 'crabbit', 'puffinch', 'penguana', 'hoppuras'], unknown: 1, plants: [],
     },
     {
       id: 'ocean', name: 'The Ocean', where: 'Around the island',
       text: 'Deep water on every side. The northeast is marked off-limits on every military map.',
       notes: { Ground: 'Open sea', Water: 'Deep and cold', Weather: 'Changes fast' },
-      creatures: ['albatray', 'jellantern', 'dolphinch', 'sharkupine'], unknown: 1, plants: [],
+      creatures: ['albatray', 'jellantern', 'dolphinch', 'sharkupine', 'hoppuras'], unknown: 1, plants: [],
     },
   ],
 
@@ -141,6 +141,10 @@ window.GRIMTIDE = {
       text: 'Its quills lie flat while it swims. If they are standing up, it has already seen you.' },
     scrumbling: { name: 'Scrumbling', area: 'grassland', also: 'swamp', short: 'Hides as a purple plant', img: 'creatures/scrumbling', size: '0.5 m tall, about 0.76 m long',
       text: 'Friendly, but very jumpy. When it hears something it drops flat, folds its leaves over its head and turns into a purple plant with one pink flower. Step on that plant and it leaps up swinging its claws. It doesn\u2019t mean to.' },
+    hoppuras: { name: 'Hoppuras', area: 'beaches', also: 'ocean', short: 'Bounces along the sea floor', img: 'creatures/hoppuras', size: '1.94 m tall at the knees, its head is at 1.46 m',
+      text: 'A tiny duck-billed body hanging between giant grasshopper legs. It bounces along the sea floor, even far down, then kicks off and shoots up to the surface. In the shallows it jumps right out of the water to snatch fish and birds. Friendly.' },
+    charth: { name: 'Charth', area: 'jungle', short: 'Leafy raptor that bounces', img: 'creatures/charth', size: '0.97 m at the shoulder, 1.49 m to the tips of its horns',
+      text: 'It looks like part of the forest: a maple leaf crest, wings of long leaves, grass whiskers and a whip for a tail. It bounces along on its grasshopper legs and leaves you alone, until somebody provokes it.' },
   },
 
   places: {
