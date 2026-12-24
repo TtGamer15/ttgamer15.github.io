@@ -58,6 +58,8 @@ main{max-width:1040px;margin:0 auto;padding:28px 20px 0}
 .track i b{display:block;height:100%;background:var(--right)}
 .track i.done{background:var(--wrong)}
 .track i.now{background:var(--muted)}
+.track.many{gap:1px}
+.track.many i{border-radius:1px}
 .count{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin:0 0 10px}
 #name{font:900 clamp(52px,9vw,92px)/.95 var(--display);margin:0;overflow-wrap:anywhere}
 fieldset{border:0;margin:0;padding:0;min-width:0}
@@ -246,6 +248,7 @@ legend .tag{font:700 14px/1.3 var(--body)}
   const ask = () => {
     const q = qs[at]; checked = false;
     $('ask').classList.remove('checked');
+    $('track').classList.toggle('many', qs.length > 30);       // so a long quiz still fits on a phone
     $('track').innerHTML = qs.map((x, i) => i < at ? `<i class="done"><b style="width:${score(x) * 25}%"></b></i>` : `<i class="${i === at ? 'now' : ''}"></i>`).join('');
     $('at').textContent = `Creature ${at + 1} of ${qs.length}`;
     $('soFar').textContent = at ? `${qs.slice(0, at).reduce((n, x) => n + score(x), 0)} of ${at * 4} right so far` : '';
