@@ -1,10 +1,10 @@
 // Everybody on their own device. The device that opened the room runs the match (Host). The others (Guest) send what they press and draw what the host tells them.
 // On the web site it all goes through webroom.js. Inside Claude it goes through the page's own room: whoever has this page open right now and is let in, that is the owner and people who were invited by email
 // (somebody who only has the public link gets no room there, getRoom() gives null).
-import { DT, newRun, stepOne, stepFloors, setCell } from './sim.js?v=61971d41';
-import { levelById } from './levels.js?v=61971d41';
-import { pickCursor, placeCursor, bits, unbits, BOX } from './game.js?v=61971d41';
-import { fits, usedCells } from './bots.js?v=61971d41';
+import { DT, newRun, stepOne, stepFloors, setCell } from './sim.js?v=e6c7249f';
+import { levelById } from './levels.js?v=e6c7249f';
+import { pickCursor, placeCursor, bits, unbits, BOX } from './game.js?v=e6c7249f';
+import { fits, usedCells } from './bots.js?v=e6c7249f';
 
 const now = () => performance.now() / 1000, KEEP = 26;                      // how many ticks of keys are sent every time, in case something gets lost
 const LETTERS = 'ABCDEFGHJKLMNPRSTUVWXYZ', BAD = /^(ASS|FUC|FUK|SHI|SEX|CUM|FAG|NIG|KKK|TIT|DIC|COC|PIS|GAY|NAZ|HOE|SLU|WTF|DIE|KIL|RAP|SUC|POR|GUN)|(ASS|FUC|SEX|CUM|FAG|NIG|KKK|TIT|FUK|HOE|NAZ|DIE|RAP)$/;
@@ -13,7 +13,7 @@ export const newCode = () => { for (;;) { let s = ''; for (let i = 0; i < 4; i++
 // ------------------------------------------------------------------ the page's room
 let main = null;
 /** the room everybody with this page open is in. null: not possible here */
-export const getRoom = () => main || (main = window.claude && window.claude.use ? window.claude.use('room').catch(() => null) : import('./webroom.js?v=61971d41').then((m) => m.webRooms()).catch(() => null));
+export const getRoom = () => main || (main = window.claude && window.claude.use ? window.claude.use('room').catch(() => null) : import('./webroom.js?v=e6c7249f').then((m) => m.webRooms()).catch(() => null));
 /** matches that are open right now on other devices: [{code, name, n}] */
 export function watchRooms(room, cb, end) { let was = ''; return room.onPeers((c) => { const l = []; for (const p of c.peers) { const q = !p.sameTab && p.presence && p.presence.npl; if (q && typeof q.r === 'string' && /^[A-Z]{4}$/.test(q.r) && !l.some((e) => e.code === q.r)) l.push({ code: q.r, name: String(q.n || '').slice(0, 12), n: Math.max(1, Math.min(8, q.c | 0)) }); } const s = JSON.stringify(l); if (s !== was) { was = s; cb(l); } }, () => { if (end) end(); }); }
 

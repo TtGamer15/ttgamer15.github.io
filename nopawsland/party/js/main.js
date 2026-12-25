@@ -1,18 +1,18 @@
 // Puts everything together: the page, the lobby, the match on the screen.
-import { loadArt, CREATURES, MOBS, INFO, drawCreature, drawFace } from './art.js?v=61971d41';
-import { loadPieces } from './gfx.js?v=61971d41';
-import { loadStage, stageReady } from './stage.js?v=61971d41';
-import { LEVELS, levelById } from './levels.js?v=61971d41';
-import { Game, BOX } from './game.js?v=61971d41';
-import { View, pcol } from './render.js?v=61971d41';
-import { Input, touchPad, SRC, turn, local, padsWork } from './input.js?v=61971d41';
-import { ITEMS } from './items.js?v=61971d41';
-import { Demo } from './demo.js?v=61971d41';
-import { DT } from './sim.js?v=61971d41';
-import { Sound, soundFor } from './audio.js?v=61971d41';
-import { Host, Guest, newCode, getRoom, watchRooms, TOK } from './net.js?v=61971d41';
-import { seen, onSeen, look } from './seen.js?v=61971d41';
-import { loadFonts } from './fonts.js?v=61971d41';
+import { loadArt, CREATURES, MOBS, INFO, drawCreature, drawFace } from './art.js?v=e6c7249f';
+import { loadPieces } from './gfx.js?v=e6c7249f';
+import { loadStage, stageReady } from './stage.js?v=e6c7249f';
+import { LEVELS, levelById } from './levels.js?v=e6c7249f';
+import { Game, BOX } from './game.js?v=e6c7249f';
+import { View, pcol } from './render.js?v=e6c7249f';
+import { Input, touchPad, SRC, turn, local, padsWork } from './input.js?v=e6c7249f';
+import { ITEMS } from './items.js?v=e6c7249f';
+import { Demo } from './demo.js?v=e6c7249f';
+import { DT } from './sim.js?v=e6c7249f';
+import { Sound, soundFor } from './audio.js?v=e6c7249f';
+import { Host, Guest, newCode, getRoom, watchRooms, TOK } from './net.js?v=e6c7249f';
+import { seen, onSeen, look } from './seen.js?v=e6c7249f';
+import { loadFonts } from './fonts.js?v=e6c7249f';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const store = { get(k, d) { try { const v = localStorage.getItem('npl-party.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('npl-party.' + k, JSON.stringify(v)); } catch (e) { /* private window */ } } };
@@ -126,7 +126,8 @@ function lobbyPads() { for (let i = 0; i < 4; i++) { const e = inp.edge[i]; if (
 
 // ------------------------------------------------------------------ rooms: everybody on their own device
 /** why there is no room here. link: somebody who only has the public link is never connected to others. off: the owner, but there is no connection */
-const NOROOM = { link: ['You need an invite', 'A public link can show you this game, but it can\u2019t connect players. Ask the person who sent it to invite you by email (with Share). Open that invite, sign in to Claude, and rooms work here.'], off: ['No room right now', 'The connection did not work. Reload the page and try again.'] };
+const OWN = '<a href="https://ttgamer15.github.io/nopawsland/party/" target="_blank" rel="noopener">ttgamer15.github.io/nopawsland/party</a>';
+const NOROOM = { link: ['Rooms are on the website', `This page can show you the game, but it can\u2019t connect players. On the website everybody can join, with a code or a link: ${OWN}`], off: ['No room right now', `The connection did not work. Reload the page and try again, or play together on the website: ${OWN}`] };
 async function noRooms() {
   if (App.rooms || App.net || !(window.claude && window.claude.use)) return;
   const own = await Promise.race([window.claude.use('user').then((u) => (u ? u.isOwner() : false)).catch(() => false), new Promise((r) => setTimeout(r, 4000, false))]); if (App.rooms) return;
@@ -172,7 +173,7 @@ function leaveRoom() { if (App.net) { App.net.close(); if (!App.guest) store.set
 const dlg = $('#joinDlg'); function openJoin(code) { $('#joinErr').textContent = ''; $('#codeIn').value = code || ''; $('#joinGo').disabled = false; openRooms(); if (!dlg.open) dlg.showModal(); if (!code && (!App.open || !App.open.length)) $('#codeIn').focus(); }
 dlg.addEventListener('close', () => { if (App.guest && App.net && !App.net.up) leaveRoom(); });
 /** rooms that are open right now (only known inside Claude): one tap is enough */
-function openRooms() { const no = App.noRoom && !App.rooms ? NOROOM[App.noRoom] : null; $('#joinDlg h2').textContent = no ? no[0] : 'Join a room'; $('#codeIn').hidden = $('#joinGo').hidden = $('#joinErr').hidden = !!no; $('#joinNo').textContent = no ? 'Okay' : 'Never mind'; if (no) { $('#roomList').hidden = true; $('#roomHint').textContent = no[1]; return; }
+function openRooms() { const no = App.noRoom && !App.rooms ? NOROOM[App.noRoom] : null; $('#joinDlg h2').textContent = no ? no[0] : 'Join a room'; $('#codeIn').hidden = $('#joinGo').hidden = $('#joinErr').hidden = !!no; $('#joinNo').textContent = no ? 'Okay' : 'Never mind'; if (no) { $('#roomList').hidden = true; $('#roomHint').innerHTML = no[1]; return; }
   const b = $('#roomList'), l = App.open || []; b.innerHTML = l.map((q) => `<button type="button" class="btn paper" data-code="${q.code}">${esc(q.name || 'Somebody')}'s room<i>${q.code}</i></button>`).join(''); b.hidden = !l.length; $('#roomHint').textContent = App.rooms && App.rooms.web ? 'Type the four letters from the other screen.' : l.length ? 'Tap a room, or type its four letters.' : 'Open a room on the other device first. It shows up here by itself, or type its four letters.'; $('#joinBtn').textContent = l.length === 1 ? `Join ${l[0].name || 'the'}${l[0].name ? "'s" : ''} room` : 'Join a room'; }
 $('#roomList').addEventListener('click', (e) => { const b = e.target.closest('[data-code]'); if (b) joinRoom(b.dataset.code); });
 /** the other device may still be asleep or on its way: whoever typed a code waits until the room is there */

@@ -1,8 +1,8 @@
 // The places. Four painted layers each (far, mid, main, front), and everything in them that moves, swings, bends or flies away.
-import { LAYER } from './places.js?v=61971d41';
-import { put, puff, glow, cord, light, shade } from './gfx.js?v=61971d41';
-import { drawMob } from './art.js?v=61971d41';
-import { solid, tideAt, moverAt, logAt, shellAt, windAt, HONK } from './sim.js?v=61971d41';
+import { LAYER } from './places.js?v=e6c7249f';
+import { put, puff, glow, cord, light, shade } from './gfx.js?v=e6c7249f';
+import { drawMob } from './art.js?v=e6c7249f';
+import { solid, tideAt, moverAt, logAt, shellAt, windAt, HONK } from './sim.js?v=e6c7249f';
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /** colours of dust and chips, the light the loose pieces stand in, and how dark it is (lamps shine more) */

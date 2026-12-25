@@ -1,14 +1,14 @@
 // Draws a match. Reads the game (or what a host sent over the network); never changes the rules.
-import { INK, LW, TAU, use, part, solidPart, flat, line, oval, box, lite, dark } from './draw.js?v=61971d41';
-import { drawCreature, drawMob, drawFace, INFO, SIZE } from './art.js?v=61971d41';
-import { put, puff, glow, light, shade, fire, cord, box as box3 } from './gfx.js?v=61971d41';
-import { drawItem, still, chain, hang, beltPic, fanPic, coinPic, gunPic, GUN_AT, sizeOf } from './itemart.js?v=61971d41';
-import { makeStage, loadStage, stageReady, stepStage, calmStage, shock, layer, under, backThings, frontThings, water, PAL } from './stage.js?v=61971d41';
-import { ITEMS, cellsOf, blastAt } from './items.js?v=61971d41';
-import { own, jammed, tideAt, moverAt, clubAt, sawAt, bulAt, fireAt, fishAt, boltsAt, windAt, TIME } from './sim.js?v=61971d41';
-import { BOX } from './game.js?v=61971d41';
-import { field } from './bots.js?v=61971d41';
-import { BEFORE, textOf, loud, said, lineTime } from './eye.js?v=61971d41';
+import { INK, LW, TAU, use, part, solidPart, flat, line, oval, box, lite, dark } from './draw.js?v=e6c7249f';
+import { drawCreature, drawMob, drawFace, INFO, SIZE } from './art.js?v=e6c7249f';
+import { put, puff, glow, light, shade, fire, cord, box as box3 } from './gfx.js?v=e6c7249f';
+import { drawItem, still, chain, hang, beltPic, fanPic, coinPic, gunPic, GUN_AT, sizeOf } from './itemart.js?v=e6c7249f';
+import { makeStage, loadStage, stageReady, stepStage, calmStage, shock, layer, under, backThings, frontThings, water, PAL } from './stage.js?v=e6c7249f';
+import { ITEMS, cellsOf, blastAt } from './items.js?v=e6c7249f';
+import { own, jammed, tideAt, moverAt, clubAt, sawAt, bulAt, fireAt, fishAt, boltsAt, windAt, TIME } from './sim.js?v=e6c7249f';
+import { BOX } from './game.js?v=e6c7249f';
+import { field } from './bots.js?v=e6c7249f';
+import { BEFORE, textOf, loud, said, lineTime } from './eye.js?v=e6c7249f';
 
 const NIGHT = '#1c0b55', NIGHT2 = '#28136f', NIGHT3 = '#341c88', PAPER = '#fff5d9', MUTED = '#c7bdf0', PINK = '#ff2e7e';
 export const LANES = ['#19b3e6', '#ffb412', '#14d19c', '#ff5a7a', '#9d5ee8', '#8de79c', '#ff8a3d', '#fff0ae'];
