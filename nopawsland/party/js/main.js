@@ -1,18 +1,18 @@
 // Puts everything together: the page, the lobby, the match on the screen.
-import { loadArt, CREATURES, MOBS, INFO, drawCreature, drawFace } from './art.js';
-import { loadPieces } from './gfx.js';
-import { loadStage, stageReady } from './stage.js';
-import { LEVELS, levelById } from './levels.js';
-import { Game, BOX } from './game.js';
-import { View, pcol } from './render.js';
-import { Input, touchPad, SRC, turn, local, padsWork } from './input.js';
-import { ITEMS } from './items.js';
-import { Demo } from './demo.js';
-import { DT } from './sim.js';
-import { Sound, soundFor } from './audio.js';
-import { Host, Guest, newCode, getRoom, watchRooms, TOK } from './net.js';
-import { seen, onSeen, look } from './seen.js';
-import { loadFonts } from './fonts.js';
+import { loadArt, CREATURES, MOBS, INFO, drawCreature, drawFace } from './art.js?v=61971d41';
+import { loadPieces } from './gfx.js?v=61971d41';
+import { loadStage, stageReady } from './stage.js?v=61971d41';
+import { LEVELS, levelById } from './levels.js?v=61971d41';
+import { Game, BOX } from './game.js?v=61971d41';
+import { View, pcol } from './render.js?v=61971d41';
+import { Input, touchPad, SRC, turn, local, padsWork } from './input.js?v=61971d41';
+import { ITEMS } from './items.js?v=61971d41';
+import { Demo } from './demo.js?v=61971d41';
+import { DT } from './sim.js?v=61971d41';
+import { Sound, soundFor } from './audio.js?v=61971d41';
+import { Host, Guest, newCode, getRoom, watchRooms, TOK } from './net.js?v=61971d41';
+import { seen, onSeen, look } from './seen.js?v=61971d41';
+import { loadFonts } from './fonts.js?v=61971d41';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const store = { get(k, d) { try { const v = localStorage.getItem('npl-party.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('npl-party.' + k, JSON.stringify(v)); } catch (e) { /* private window */ } } };
@@ -45,8 +45,8 @@ const ACT = {
 
 // ------------------------------------------------------------------ the page
 function page() {
-  const w = $('#whoCards'); w.innerHTML = CREATURES.filter((c) => c !== 'arachey').map((c) => `<div class="card"><img src="img/who/${c}.webp" width="480" height="360" loading="lazy" alt="${INFO[c].name}"><b>${INFO[c].name}</b><span>${WHO[c]}</span></div>`).join('') + (oddOpen() ? `<div class="card"><img src="img/who/arachey.webp" width="480" height="360" loading="lazy" alt="Arachey"><b>Arachey</b><span>${WHO.arachey}</span></div>` : `<div class="card odd"><div class="q" aria-hidden="true">???</div><b>Somebody else</b><span>Hiding somewhere on the <a href="${MAP}">Grimtide map</a>. Find it there and you can play as it here.</span></div>`);
-  $('#placeCards').innerHTML = LEVELS.map((l) => `<div class="card"><img src="img/l/${l.id}.webp" width="640" height="336" loading="lazy" alt="The level ${l.name}"><b>${l.name}</b><span>${l.says} <i>${l.tip}</i></span></div>`).join('');
+  const w = $('#whoCards'); w.innerHTML = CREATURES.filter((c) => c !== 'arachey').map((c) => `<div class="card"><img src="img/who/${c}.webp?v=92f719fd" width="480" height="360" loading="lazy" alt="${INFO[c].name}"><b>${INFO[c].name}</b><span>${WHO[c]}</span></div>`).join('') + (oddOpen() ? `<div class="card"><img src="img/who/arachey.webp?v=92f719fd" width="480" height="360" loading="lazy" alt="Arachey"><b>Arachey</b><span>${WHO.arachey}</span></div>` : `<div class="card odd"><div class="q" aria-hidden="true">???</div><b>Somebody else</b><span>Hiding somewhere on the <a href="${MAP}">Grimtide map</a>. Find it there and you can play as it here.</span></div>`);
+  $('#placeCards').innerHTML = LEVELS.map((l) => `<div class="card"><img src="img/l/${l.id}.webp?v=92f719fd" width="640" height="336" loading="lazy" alt="The level ${l.name}"><b>${l.name}</b><span>${l.says} <i>${l.tip}</i></span></div>`).join('');
 }
 let demo = null, demoView = null, demoOn = true;
 function startDemo() { const cv = $('#demo'); demoView = new View(cv); demoView.low = glass; demo = new Demo(glass ? 4 : 5, App.first); new IntersectionObserver((e) => { demoOn = e[0].isIntersecting; }, { threshold: .05 }).observe($('.hero')); if (calm) { for (let i = 0; i < 60 * 14 && demo.phase !== 'run'; i++) demo.tick(); for (let i = 0; i < 70; i++) demo.tick(); } }
@@ -81,7 +81,7 @@ const CROSS = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
 const small = () => document.documentElement.classList.contains('phone');
 function lobby() {
   if (!App.guest) fetchNext(); const act = document.activeElement, keep = act && act.dataset && act.dataset.id ? [act.dataset.id, act.dataset.do, act.selectionStart] : null; App.was = small(); if (App.was) phone(); else wide(); picFrame(0, true); App.popped = null;
-  const bg = $('#lobBg'), pl = App.opts.level; bg.classList.toggle('on', pl !== 'any'); if (pl !== 'any') bg.style.backgroundImage = `url(img/l/${pl}.webp)`;
+  const bg = $('#lobBg'), pl = App.opts.level; bg.classList.toggle('on', pl !== 'any'); if (pl !== 'any') bg.style.backgroundImage = `url(img/l/${pl}.webp?v=92f719fd)`;
   if (keep) { const e = $(`#lobby [data-id="${keep[0]}"][data-do="${keep[1]}"]`); if (e) { e.focus(); if (keep[2] !== undefined && e.setSelectionRange) e.setSelectionRange(keep[2], keep[2]); } }
 }
 function wide() {
@@ -96,7 +96,7 @@ function wide() {
 }
 /** the small one: one thing at a time, everything fits on the screen, and Start is always at the top */
 const TABS = { me: 'You', them: 'Players', place: 'Place', room: 'Room' }; App.tab = 'me';
-const placeBtns = () => [`<button class="any" role="radio" data-l="any" aria-checked="${App.opts.level === 'any'}">Surprise me</button>`, ...LEVELS.map((l) => `<button role="radio" data-l="${l.id}" aria-checked="${App.opts.level === l.id}"><img src="img/l/${l.id}.webp" alt=""><span>${l.name}</span></button>`)].join('');
+const placeBtns = () => [`<button class="any" role="radio" data-l="any" aria-checked="${App.opts.level === 'any'}">Surprise me</button>`, ...LEVELS.map((l) => `<button role="radio" data-l="${l.id}" aria-checked="${App.opts.level === l.id}"><img src="img/l/${l.id}.webp?v=92f719fd" alt=""><span>${l.name}</span></button>`)].join('');
 function phone() {
   const g = App.guest, me = App.slots.find(isMine), box = $('#phIn'), rooms = App.rooms || App.net || App.noRoom, t = App.tab === 'room' && !rooms ? 'me' : App.tab, at = box.dataset.t === t ? box.scrollTop : 0; box.dataset.t = t;
   $('#tabs').innerHTML = Object.keys(TABS).filter((k) => k !== 'room' || rooms).map((k) => `<button role="tab" data-tab="${k}" aria-selected="${k === t}">${TABS[k]}${k === 'them' ? ` <i>${App.slots.length}</i>` : ''}</button>`).join(''); $('.ph-go').hidden = g; $('#phWait').hidden = !g;

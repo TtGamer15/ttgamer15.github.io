@@ -1,8 +1,8 @@
 // The places. Four painted layers each (far, mid, main, front), and everything in them that moves, swings, bends or flies away.
-import { LAYER } from './places.js';
-import { put, puff, glow, cord, light, shade } from './gfx.js';
-import { drawMob } from './art.js';
-import { solid, tideAt, moverAt, logAt, shellAt, windAt, HONK } from './sim.js';
+import { LAYER } from './places.js?v=61971d41';
+import { put, puff, glow, cord, light, shade } from './gfx.js?v=61971d41';
+import { drawMob } from './art.js?v=61971d41';
+import { solid, tideAt, moverAt, logAt, shellAt, windAt, HONK } from './sim.js?v=61971d41';
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /** colours of dust and chips, the light the loose pieces stand in, and how dark it is (lamps shine more) */
@@ -31,7 +31,7 @@ const FAC = { far: [12, 9, 7, .25], mid: [9, 7, 6, .6], main: [6, 5, 4, 1], fron
 const pics = new Map(); let where = 'img/p/';
 export function loadStage(id, cb = () => {}) {
   let q = pics.get(id); if (q) { pics.delete(id); pics.set(id, q); return q.done; }
-  q = { im: {} }; pics.set(id, q); let n = 0; const one = (k) => new Promise((ok) => { const m = new Image(); m.decoding = 'async'; const fin = () => { cb(++n, 3); ok(); }; m.onload = () => { const go = () => { q.im[k] = m; fin(); }; let once = false; const go1 = () => { if (!once) { once = true; go(); } }; if (m.decode) { m.decode().then(go1, go1); setTimeout(go1, 2500); } else go(); }; m.onerror = fin; m.src = `${where}${id}-${k}.webp`; });
+  q = { im: {} }; pics.set(id, q); let n = 0; const one = (k) => new Promise((ok) => { const m = new Image(); m.decoding = 'async'; const fin = () => { cb(++n, 3); ok(); }; m.onload = () => { const go = () => { q.im[k] = m; fin(); }; let once = false; const go1 = () => { if (!once) { once = true; go(); } }; if (m.decode) { m.decode().then(go1, go1); setTimeout(go1, 2500); } else go(); }; m.onerror = fin; m.src = `${where}${id}-${k}.webp?v=92f719fd`; });
   q.done = Promise.all(['far', 'mid', 'main'].map(one)).then(() => { q.ok = true; while (pics.size > 2) { const o = [...pics.keys()].find((e) => e !== id); pics.delete(o); } });
   return q.done;
 }

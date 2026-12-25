@@ -1,5 +1,5 @@
 // The creatures: pictures made from their real models, seen exactly from the side. Feet at (0, 0), facing right, 1 unit = one cell.
-import { SPR } from './sprites.js';
+import { SPR } from './sprites.js?v=61971d41';
 
 export const CREATURES = ['glama', 'norkleian', 'hakopper', 'crabbit', 'dodillo', 'crassus', 'scrumbling', 'arachey'];
 export const INFO = {
@@ -9,7 +9,7 @@ export const INFO = {
 export const MOBS = ['corks', 'pirhino', 'bolf'];                 // the trap creatures
 const img = {}; let base = 'img/c/';
 /** loads the pictures; cb(done, all) */
-export function loadArt(ids = CREATURES, path = base, cb = () => {}) { base = path; let n = 0; return Promise.all(ids.map((id) => new Promise((ok) => { if (img[id]) { cb(++n, ids.length); return ok(); } const m = new Image(); m.onload = () => { img[id] = m; cb(++n, ids.length); ok(); }; m.onerror = () => { cb(++n, ids.length); ok(); }; m.src = path + id + '.webp'; }))); }
+export function loadArt(ids = CREATURES, path = base, cb = () => {}) { base = path; let n = 0; return Promise.all(ids.map((id) => new Promise((ok) => { if (img[id]) { cb(++n, ids.length); return ok(); } const m = new Image(); m.onload = () => { img[id] = m; cb(++n, ids.length); ok(); }; m.onerror = () => { cb(++n, ids.length); ok(); }; m.src = path + id + '.webp?v=92f719fd'; }))); }
 export const artReady = (id) => !!img[id];
 // on a wall they turn with their feet to it: angle, and where the feet go. Sliding down it, and running up it
 const WALL = { glama: [-80, .36, -.5], norkleian: [-74, .36, -.45], crabbit: [-80, .34, -.45], crassus: [-82, .36, -.5], scrumbling: [-80, .36, -.55], hakopper: [-34, -.06, -.02], dodillo: [-34, -.06, -.02], arachey: [-14, -.06, -.02] };

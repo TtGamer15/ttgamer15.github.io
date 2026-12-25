@@ -1,7 +1,7 @@
 // All sound: one file with the effects, a few loops of music. Nothing plays before the first tap or key.
-import { SFX, LOOP } from './sounds.js';
-import { WAKE, LINES } from './voice.js';
-import { BEFORE } from './eye.js';
+import { SFX, LOOP } from './sounds.js?v=61971d41';
+import { WAKE, LINES } from './voice.js?v=61971d41';
+import { BEFORE } from './eye.js?v=61971d41';
 const AT = .2;                                                    // the loops have a bit of extra music on both ends
 export class Sound {
   constructor(store) { this.store = store; this.on = store.get('sound', true); this.vs = store.get('vs', .8); this.vm = store.get('vm', .55); this.buf = {}; this.last = {}; this.want = 'menu'; this.cur = null; this.n = 0; }
@@ -22,7 +22,7 @@ export class Sound {
   /** he stops, and the music comes back */
   hush(keep) { this.tn = (this.tn || 0) + 1; if (!keep) this.duck(1); const v = this.voice; if (!v) return; this.voice = null; const t = this.ctx.currentTime; v.g.gain.setTargetAtTime(0, t, .05); for (const s of v.l) try { s.stop(t + .3); } catch (e) { /* already over */ } }
   duck(k) { this.dk = k; if (this.gm) this.gm.gain.setTargetAtTime(this.vm * k, this.ctx.currentTime, k < 1 ? .12 : .35); }
-  load(n) { return this.buf[n] || (this.buf[n] = fetch(`snd/${n}.mp3`).then((r) => r.arrayBuffer()).then((a) => new Promise((ok, no) => { const p = this.ctx.decodeAudioData(a, ok, no); if (p && p.catch) p.catch(() => {}); })).catch(() => null)); }
+  load(n) { return this.buf[n] || (this.buf[n] = fetch(`snd/${n}.mp3?v=92f719fd`).then((r) => r.arrayBuffer()).then((a) => new Promise((ok, no) => { const p = this.ctx.decodeAudioData(a, ok, no); if (p && p.catch) p.catch(() => {}); })).catch(() => null)); }
   play(n, { vol = 1, rate = 1, pan = 0, wait = 0 } = {}) {
     if (!this.sfx || !this.on || !SFX[n] || this.hidden) return; const c = this.ctx, t = c.currentTime; if (t - (this.last[n] || -1) < .045 || this.n > 28) return; this.last[n] = t; const s = c.createBufferSource(), g = c.createGain(); s.buffer = this.sfx; s.playbackRate.value = rate; g.gain.value = vol; let e = s.connect(g); if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; e = e.connect(p); } e.connect(this.gs); this.n++; s.onended = () => { this.n--; }; s.start(t + wait, SFX[n][0] + (this.shift || 0), SFX[n][1] + .02);
   }

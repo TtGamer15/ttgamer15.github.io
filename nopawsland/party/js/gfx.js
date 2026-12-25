@@ -1,10 +1,10 @@
 // Painted pieces and soft light. All pieces are in one picture, pieces.js says where.
-import { PPC, PIECE } from './pieces.js';
-import { lite, dark, mix } from './draw.js';
+import { PPC, PIECE } from './pieces.js?v=61971d41';
+import { lite, dark, mix } from './draw.js?v=61971d41';
 const TAU = Math.PI * 2; let sheet = null, cur = null; const tints = new Map(), softs = new Map(), glows = new Map();
 const get = (src, f) => new Promise((ok) => { const m = new Image(); m.onload = () => { f(m); ok(); }; m.onerror = () => ok(); m.src = src; });
 export const box = { im: null, tall: null, m: 1.3 };                          // the supply crate, and how far its picture reaches beyond its inside
-export const loadPieces = (base = 'img/') => Promise.all([sheet ? 0 : get(base + 'items.webp', (m) => { sheet = cur = m; }), box.im ? 0 : get(base + 'crate.webp', (m) => { box.im = m; }), box.tall ? 0 : get(base + 'crate-tall.webp', (m) => { box.tall = m; })]);
+export const loadPieces = (base = 'img/') => Promise.all([sheet ? 0 : get(base + 'items.webp?v=92f719fd', (m) => { sheet = cur = m; }), box.im ? 0 : get(base + 'crate.webp?v=92f719fd', (m) => { box.im = m; }), box.tall ? 0 : get(base + 'crate-tall.webp?v=92f719fd', (m) => { box.tall = m; })]);
 /** the same pieces in the light of a place (a colour they are multiplied with). null: as painted */
 export function light(col) {
   if (!col || !sheet) { cur = sheet; return; } let q = tints.get(col);
