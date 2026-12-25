@@ -18,7 +18,7 @@ export const getRoom = () => main || (main = window.claude && window.claude.use 
 export function watchRooms(room, cb, end) { let was = ''; return room.onPeers((c) => { const l = []; for (const p of c.peers) { const q = !p.sameTab && p.presence && p.presence.npl; if (q && typeof q.r === 'string' && /^[A-Z]{4}$/.test(q.r) && !l.some((e) => e.code === q.r)) l.push({ code: q.r, name: String(q.n || '').slice(0, 12), n: Math.max(1, Math.min(8, q.c | 0)) }); } const s = JSON.stringify(l); if (s !== was) { was = s; cb(l); } }, () => { if (end) end(); }); }
 
 /** this tab's own name. The host knows by it who comes back after the connection was lost */
-const TOK = (() => { const n = () => Math.random().toString(36).slice(2, 12); try { let t = sessionStorage.getItem('npl-party.tab'); if (!t) sessionStorage.setItem('npl-party.tab', (t = n())); return t; } catch (e) { return n(); } })();
+export const TOK = (() => { const n = () => Math.random().toString(36).slice(2, 12); try { let t = sessionStorage.getItem('npl-party.tab'); if (!t) sessionStorage.setItem('npl-party.tab', (t = n())); return t; } catch (e) { return n(); } })();
 // ------------------------------------------------------------------ talking. My "presence" is one small object that everybody in the room always has in its newest version. In it:
 // c the letters of the match, r who I am in it (h host, g guest), f the newest fast state [number, state], q pieces of important messages until everybody has them, a which pieces I have from whom, p a time stamp, e other people's time stamps sent back
 const LIMIT = 3900, PIECE = 800;
@@ -96,7 +96,7 @@ export class Host {
     if (big) this.talk.say(packB(G)); for (const e of G.ev) this.V.push([++this.vn, packE(e), t]); while (this.V.length && (t - this.V[0][2] > .9 || this.V.length > 16)) this.V.shift(); const V = () => this.V.map((e) => [e[0], e[1]]);
     if (G.phase === 'run' && G.R) { if (this.k % 3 === 0) this.talk.fast(packW(G.R, V())); } else if (this.k % 4 === 0) this.talk.fast({ t: 'C', c: G.phase === 'pick' || G.phase === 'place' ? cursors(G) : 0, V: V() });
   }
-  close() { this.dead = true; this.say({ t: 'bye' }); clearInterval(this.beat); if (this.off) this.off(); this.main.presence({ npl: null }).catch(() => {}); const k = this.talk, r = this.main; if (k) setTimeout(() => k.close(), 400); if (r.leave) setTimeout(() => r.leave(), 700); this.links.clear(); }
+  close(quiet) { this.dead = true; if (!quiet) this.say({ t: 'bye' }); clearInterval(this.beat); if (this.off) this.off(); this.main.presence({ npl: null }).catch(() => {}); const k = this.talk, r = this.main; if (k) setTimeout(() => k.close(), 400); if (r.leave) setTimeout(() => r.leave(), 700); this.links.clear(); }
 }
 
 // ------------------------------------------------------------------ a device that joined

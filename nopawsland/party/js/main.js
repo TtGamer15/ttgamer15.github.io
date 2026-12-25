@@ -10,7 +10,7 @@ import { ITEMS } from './items.js';
 import { Demo } from './demo.js';
 import { DT } from './sim.js';
 import { Sound, soundFor } from './audio.js';
-import { Host, Guest, newCode, getRoom, watchRooms } from './net.js';
+import { Host, Guest, newCode, getRoom, watchRooms, TOK } from './net.js';
 import { seen, onSeen, look } from './seen.js';
 import { loadFonts } from './fonts.js';
 
@@ -147,7 +147,7 @@ const roomFor = (code, host) => (App.rooms.open ? App.rooms.open(code, host) : A
 /** this device always opens its room with the same four letters, so friends can keep them */
 const myCode = () => { let c = store.get('code', ''); if (!/^[A-Z]{4}$/.test(c) || (App.open || []).some((q) => q.code === c)) { c = newCode(); store.set('code', c); } return c; };
 function openRoom() {
-  if (App.net) App.net.close(); if (!App.rooms) { App.net = null; noRooms(); room(); return; } const code = myCode(); App.away = new Map(); App.toks = new Map();
+  if (App.net) App.net.close(); if (!App.rooms) { App.net = null; noRooms(); room(); return; } const code = myCode(); App.away = new Map(); App.toks = new Map(); store.set('tab', TOK); store.set('hosting', Date.now());
   App.net = new Host(code, roomFor(code, true), {
     act: (dev, a) => { doAct(dev, a); }, state: () => { sign(); if (App.screen === 'lobby') room(); }, pulse: () => behind(),
     hello: (dev, tok) => { if (tok) { App.toks.set(dev, tok); const w = App.away.get(tok); if (w) { App.away.delete(tok); giveBack(dev, w); } } App.net.lobby(snap()); if (App.screen === 'game' && App.G) App.net.catchUp(App.G, App.startMsg); },
@@ -160,9 +160,13 @@ function giveBack(dev, w) {
   if (App.screen === 'game' && App.G && w.m === App.startMsg) for (const i of w.i) if (i >= 0) { App.G.back(i); App.startMsg.dev[i] = dev; const r = App.remote.find((q) => q.i === i); if (r) r.dev = dev; }
   toast((w.l[0].name || INFO[w.l[0].c].name) + ' is back'); if (App.screen === 'lobby') lobby();
 }
+/** this page is open twice, and the room is in the other one now: give it up without a word, then friends go over there by themselves */
+const holding = () => store.get('tab', TOK) === TOK;
+function handOver() { if (!App.net || App.guest || holding()) return; const n = App.net, l = App.remote || []; App.net = null; n.close(true); if (App.screen === 'game' && App.G) for (const r of l) App.G.drop(r.i); App.remote = []; App.slots = App.slots.filter((s) => s.kind !== 'net'); if (App.screen === 'lobby') lobby(); toast('Your room is open in another tab now'); }
+addEventListener('storage', handOver);
 /** a room survives a reload of the page: it opens again with the same code, and everybody gets back in */
-setInterval(() => { if (App.net && !App.guest) store.set('hosting', Date.now()); }, 4000);
-function openAgain() { if (App.net || App.guest || !App.rooms || Date.now() - store.get('hosting', 0) > 6e5) return; if (App.screen === 'home') openLobby(); if (small()) App.tab = 'room'; openRoom(); }
+setInterval(() => { handOver(); if (App.net && !App.guest) store.set('hosting', Date.now()); }, 4000);
+function openAgain() { const age = Date.now() - store.get('hosting', 0); if (App.net || App.guest || !App.rooms || age > 6e5 || (age < 9000 && !holding())) return; if (App.screen === 'home') openLobby(); if (small()) App.tab = 'room'; openRoom(); }
 async function sendLink() { const url = LINK(), t = `Play No Paw's Land Party with me! Room ${App.net.code}`; try { if (glass && navigator.share) { await navigator.share({ title: "No Paw's Land Party", text: t, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(url); toast('Link copied. Send it to your friends'); } catch (e) { toast(url); } }
 function leaveRoom() { if (App.net) { App.net.close(); if (!App.guest) store.set('hosting', 0); } App.net = null; if (App.guest) { App.guest = false; App.slots = []; App.G = null; } else App.slots = App.slots.filter((s) => s.kind !== 'net'); }
 const dlg = $('#joinDlg'); function openJoin(code) { $('#joinErr').textContent = ''; $('#codeIn').value = code || ''; $('#joinGo').disabled = false; openRooms(); if (!dlg.open) dlg.showModal(); if (!code && (!App.open || !App.open.length)) $('#codeIn').focus(); }
@@ -242,11 +246,12 @@ function gameFrame(dt) {
 }
 
 // ------------------------------------------------------------------ the clock
-/** this page is in the background and its own clock stands still, but others play here: their news keep the match going */
-let backT = 0; function behind() { if (!document.hidden || App.screen !== 'game' || App.guest || !App.G) return; const t = performance.now(), dt = (t - backT) / 1000; if (dt < .03) return; backT = t; gameFrame(Math.min(dt, .12)); }
+/** nothing is drawn at the moment: this page is in the background, or another window covers it. But others play here, so their news and a timer keep the match going */
+let backT = 0, drawT = 0; function behind() { const t = performance.now(); if (t - drawT < 250 || App.screen !== 'game' || App.guest || !App.net || !App.G) return; const dt = (t - Math.max(backT, drawT)) / 1000; if (dt < .03) return; backT = t; gameFrame(Math.min(dt, .12)); }
+setInterval(behind, 50);
 let slow = 0, slowN = 0;                                          // on a slow device: fewer pixels and fewer sparks
 function watch(dt) { const V = App.view; if (App.screen !== 'game' || !V || V.low || document.hidden || dt >= .1) return; slow += dt; if (++slowN < 90) return; if (slow / slowN > .025) { if (V.max > 1.5) V.max = 1.5; else V.low = true; V.resize(); } slow = slowN = 0; }
-let lastT = 0, picT = 0; function loop(ts) { const dt = Math.min(.1, (ts - lastT) / 1000 || 0); lastT = ts; watch(dt); inp.poll(); if (App.screen === 'home') demoFrame(dt); else if (App.screen === 'lobby') { lobbyPads(); peek(dt); picT += dt; if (picT > .06 && !calm) { picT = 0; picFrame(ts / 1000); } inp.clear(); } else gameFrame(dt); if (App.screen === 'game') { for (let i = 0; i < 4; i++) if (inp.edge[i] && inp.edge[i].map) { const l = App.local.find((q) => q.src === 'pad' + i), w = l && App.view.panes.find((q) => q.i === l.i); if (w) w.map = !w.map; } else if (inp.edge[i] && inp.edge[i].start) { if (App.ended && !App.guest && performance.now() - App.ended > 1200) startMatch(); else pause(!$('#pause').open); } else if (inp.edge[i] && inp.edge[i].a && $('#pause').open) pause(false); } requestAnimationFrame(loop); }
+let lastT = 0, picT = 0; function loop(ts) { const dt = Math.max(0, Math.min(.1, (ts - Math.max(lastT, backT)) / 1000 || 0)); lastT = ts; drawT = performance.now(); watch(dt); inp.poll(); if (App.screen === 'home') demoFrame(dt); else if (App.screen === 'lobby') { lobbyPads(); peek(dt); picT += dt; if (picT > .06 && !calm) { picT = 0; picFrame(ts / 1000); } inp.clear(); } else gameFrame(dt); if (App.screen === 'game') { for (let i = 0; i < 4; i++) if (inp.edge[i] && inp.edge[i].map) { const l = App.local.find((q) => q.src === 'pad' + i), w = l && App.view.panes.find((q) => q.i === l.i); if (w) w.map = !w.map; } else if (inp.edge[i] && inp.edge[i].start) { if (App.ended && !App.guest && performance.now() - App.ended > 1200) startMatch(); else pause(!$('#pause').open); } else if (inp.edge[i] && inp.edge[i].a && $('#pause').open) pause(false); } drawT = performance.now(); requestAnimationFrame(loop); }
 let rz = 0; onSeen(() => { turnIt(); clearTimeout(rz); rz = setTimeout(() => { if (demoView) demoView.resize(); if (App.view) App.view.resize(); if (App.screen === 'lobby' && (small() || App.was)) lobby(); }, 120); }); look(); document.addEventListener('visibilitychange', () => { sound.hide(document.hidden); if (demo) demo.drawn = ''; if (document.hidden && App.screen === 'game' && !App.net && App.G && App.G.phase === 'run') pause(true); });
 document.documentElement.classList.toggle('quietly', !sound.on);
 

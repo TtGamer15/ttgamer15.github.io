@@ -31,7 +31,7 @@ const FAC = { far: [12, 9, 7, .25], mid: [9, 7, 6, .6], main: [6, 5, 4, 1], fron
 const pics = new Map(); let where = 'img/p/';
 export function loadStage(id, cb = () => {}) {
   let q = pics.get(id); if (q) { pics.delete(id); pics.set(id, q); return q.done; }
-  q = { im: {} }; pics.set(id, q); let n = 0; const one = (k) => new Promise((ok) => { const m = new Image(); m.decoding = 'async'; const fin = () => { cb(++n, 3); ok(); }; m.onload = () => { const go = () => { q.im[k] = m; fin(); }; if (m.decode) m.decode().then(go, go); else go(); }; m.onerror = fin; m.src = `${where}${id}-${k}.webp`; });
+  q = { im: {} }; pics.set(id, q); let n = 0; const one = (k) => new Promise((ok) => { const m = new Image(); m.decoding = 'async'; const fin = () => { cb(++n, 3); ok(); }; m.onload = () => { const go = () => { q.im[k] = m; fin(); }; let once = false; const go1 = () => { if (!once) { once = true; go(); } }; if (m.decode) { m.decode().then(go1, go1); setTimeout(go1, 2500); } else go(); }; m.onerror = fin; m.src = `${where}${id}-${k}.webp`; });
   q.done = Promise.all(['far', 'mid', 'main'].map(one)).then(() => { q.ok = true; while (pics.size > 2) { const o = [...pics.keys()].find((e) => e !== id); pics.delete(o); } });
   return q.done;
 }
