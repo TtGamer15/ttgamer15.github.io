@@ -1,10 +1,10 @@
 // Everybody on their own device. The device that opened the room runs the match (Host). The others (Guest) send what they press and draw what the host tells them.
 // On the web site it all goes through webroom.js. Inside Claude it goes through the page's own room: whoever has this page open right now and is let in, that is the owner and people who were invited by email
 // (somebody who only has the public link gets no room there, getRoom() gives null).
-import { DT, newRun, stepOne, stepFloors, setCell } from './sim.js?v=e6c7249f';
-import { levelById } from './levels.js?v=e6c7249f';
-import { pickCursor, placeCursor, bits, unbits, BOX } from './game.js?v=e6c7249f';
-import { fits, usedCells } from './bots.js?v=e6c7249f';
+import { DT, newRun, stepOne, stepFloors, setCell } from './sim.js?v=c5a3aadf';
+import { levelById } from './levels.js?v=c5a3aadf';
+import { pickCursor, placeCursor, bits, unbits, BOX } from './game.js?v=c5a3aadf';
+import { fits, usedCells } from './bots.js?v=c5a3aadf';
 
 const now = () => performance.now() / 1000, KEEP = 26;                      // how many ticks of keys are sent every time, in case something gets lost
 const LETTERS = 'ABCDEFGHJKLMNPRSTUVWXYZ', BAD = /^(ASS|FUC|FUK|SHI|SEX|CUM|FAG|NIG|KKK|TIT|DIC|COC|PIS|GAY|NAZ|HOE|SLU|WTF|DIE|KIL|RAP|SUC|POR|GUN)|(ASS|FUC|SEX|CUM|FAG|NIG|KKK|TIT|FUK|HOE|NAZ|DIE|RAP)$/;
@@ -13,7 +13,7 @@ export const newCode = () => { for (;;) { let s = ''; for (let i = 0; i < 4; i++
 // ------------------------------------------------------------------ the page's room
 let main = null;
 /** the room everybody with this page open is in. null: not possible here */
-export const getRoom = () => main || (main = window.claude && window.claude.use ? window.claude.use('room').catch(() => null) : import('./webroom.js?v=e6c7249f').then((m) => m.webRooms()).catch(() => null));
+export const getRoom = () => main || (main = window.claude && window.claude.use ? window.claude.use('room').catch(() => null) : import('./webroom.js?v=c5a3aadf').then((m) => m.webRooms()).catch(() => null));
 /** matches that are open right now on other devices: [{code, name, n}] */
 export function watchRooms(room, cb, end) { let was = ''; return room.onPeers((c) => { const l = []; for (const p of c.peers) { const q = !p.sameTab && p.presence && p.presence.npl; if (q && typeof q.r === 'string' && /^[A-Z]{4}$/.test(q.r) && !l.some((e) => e.code === q.r)) l.push({ code: q.r, name: String(q.n || '').slice(0, 12), n: Math.max(1, Math.min(8, q.c | 0)) }); } const s = JSON.stringify(l); if (s !== was) { was = s; cb(l); } }, () => { if (end) end(); }); }
 
@@ -139,7 +139,7 @@ class RemoteGame {
   hostNow() { return this.sync.length ? now() + Math.max(...this.sync) + this.net.rtt / 2 : 0; }
   runTick(q) {
     const R = this.R, me = this.mine, H = this.hostNow(); if (!this.sync.length) { for (const i of me) { this.hist[me.indexOf(i)] = []; } return; }
-    const live = me.filter((i) => R.P[i].st === 0), want = Math.round((H + this.net.rtt / 2 + (this.net.jit || .01)) / DT + 5); if (this.m === undefined || Math.abs(want - this.m) > 40) this.m = want - 1; let n = want - this.m; n = n > 3 ? 2 : n < -1 ? 0 : n === 3 ? 2 : 1;
+    const live = me.filter((i) => R.P[i].st === 0), want = Math.round((H + this.net.rtt / 2 + (this.net.jit || .01)) / DT + 9); if (this.m === undefined || Math.abs(want - this.m) > 40) this.m = want - 1; let n = want - this.m; n = n > 3 ? 2 : n < -1 ? 0 : n === 3 ? 2 : 1;
     for (; n > 0; n--) { this.m++; me.forEach((i, k) => { const p = R.P[i], b = bits(q[i] || {}); if (p.st === 0) stepOne(R, p, unbits(b), this.m * DT, this.ev); this.hist[k][this.m & 255] = { m: this.m, b, x: p.x, y: p.y, vx: p.vx, vy: p.vy }; }); }
     if (live.length) R.t = this.m * DT; else R.t = Math.max(R.t, H - .08); stepFloors(R, R.t, this.ev); for (const p of R.P) if (p.ox || p.oy) { p.ox *= .82; p.oy *= .82; if (Math.abs(p.ox) + Math.abs(p.oy) < .01) p.ox = p.oy = 0; p.rx = p.x + p.ox; p.ry = p.y + p.oy; } else if (me.includes(p.i)) p.rx = undefined;
     // the others, a few frames in the past so that they move smoothly

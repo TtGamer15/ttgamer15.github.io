@@ -1,10 +1,10 @@
 // The match that plays itself behind the title.
-import { LEVELS } from './levels.js?v=e6c7249f';
-import { ITEM_IDS, ITEMS } from './items.js?v=e6c7249f';
-import { newRun, step, makeWorld, DT } from './sim.js?v=e6c7249f';
-import { Bot, Planner, choosePlace, settle } from './bots.js?v=e6c7249f';
-import { CREATURES } from './art.js?v=e6c7249f';
-import { loadStage, stageReady } from './stage.js?v=e6c7249f';
+import { LEVELS } from './levels.js?v=c5a3aadf';
+import { ITEM_IDS, ITEMS } from './items.js?v=c5a3aadf';
+import { newRun, step, makeWorld, DT } from './sim.js?v=c5a3aadf';
+import { Bot, Planner, choosePlace, settle } from './bots.js?v=c5a3aadf';
+import { CREATURES } from './art.js?v=c5a3aadf';
+import { loadStage, stageReady } from './stage.js?v=c5a3aadf';
 export class Demo {
   constructor(n = 5, first = LEVELS[0]) { this.n = n; this.level = first; this.k = LEVELS.indexOf(first) + 1; this.turns = 0; this.players = []; this.ev = []; this.cur = []; this.hand = []; this.placed = []; this.offer = []; this.goal = 20; this.round = 1; this.next(); }
   next() {

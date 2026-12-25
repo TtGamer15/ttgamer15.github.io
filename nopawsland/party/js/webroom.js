@@ -3,6 +3,8 @@
 const RELAYS = ['wss://broker.emqx.io:8084/mqtt', 'wss://mqtt.eclipseprojects.io/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt', 'wss://public:public@public.cloud.shiftr.io'];
 const TOPIC = 'nopawslandparty/v1/', EVERY = 55, IDLE = 900, STALE = 9000, BIG = 6000;                   // milliseconds between two messages: while playing, and while nobody is there yet
 const here = location.hostname === 'localhost' ? new URLSearchParams(location.search).get('relays') : null;      // only for tests
+/** some servers let only 10 messages a second through and throw the rest away */
+const pace = (u) => (/emqx|:9001/.test(u) ? 106 : EVERY);
 const relays = () => (here ? here.split(',') : RELAYS);
 const TE = typeof TextEncoder === 'function' ? new TextEncoder() : null, TD = typeof TextDecoder === 'function' ? new TextDecoder() : null;
 const rid = () => 'p' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
@@ -42,8 +44,9 @@ function open(code, host) {
   const tell = () => { if (dead) return; make(); for (const f of peerH) f({ peers: list, joined: [], left: [], updated: [] }); };
   const state = () => { const now = [...C.values()].some((c) => c.api && c.api.open); if (now !== up) { up = now; for (const f of connH) f(up); } };
   const push = (all) => {
-    if (dead) return; const t = Date.now(), s = JSON.stringify(mine); at = t; due = 0;
-    for (const [url, c] of C) { if (!c.api || !c.api.open || (!host && lock !== url)) continue; const busy = !host || [...P.values()].some((q) => q.via === url); if (busy ? c.api.full : !all && t - c.said < IDLE) continue; c.said = t; c.api.publish(to, s); }
+    if (dead) return; let more = false; const t = Date.now(), s = JSON.stringify(mine); at = t; clearTimeout(due); due = 0;
+    for (const [url, c] of C) { if (!c.api || !c.api.open || (!host && lock !== url)) continue; const busy = !host || [...P.values()].some((q) => q.via === url); if (busy && !c.api.full && t - c.said < pace(url)) { more = true; continue; } if (busy ? c.api.full : !all && t - c.said < IDLE) continue; c.said = t; c.api.publish(to, s); }
+    if (more && !due) due = setTimeout(() => push(), 40);
   };
   const hear = (api, topic, text) => {
     if (dead || !topic.startsWith(base)) return; const rest = topic.slice(base.length).split('/'), id = rest[1]; if (!id || id === me || id.length > 24) return;

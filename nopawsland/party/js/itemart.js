@@ -1,7 +1,7 @@
 // How everything from the supply drop looks. (0, 0) is the upper left corner of its cells.
-import { put, fire, glow, cord } from './gfx.js?v=e6c7249f';
-import { drawMob } from './art.js?v=e6c7249f';
-import { cellsOf } from './items.js?v=e6c7249f';
+import { put, fire, glow, cord } from './gfx.js?v=c5a3aadf';
+import { drawMob } from './art.js?v=c5a3aadf';
+import { cellsOf } from './items.js?v=c5a3aadf';
 export const GUN_AT = [.5, .44];                                  // the sentry gun turns about this point
 /** which picture for which direction: the gun was painted pointing right */
 export const gunPic = (r) => 'gun' + ((r + 3) & 3);

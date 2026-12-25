@@ -1,9 +1,9 @@
 // The match: supply drop, building, running, points. Runs on the device that hosts; knows nothing about screens or keys.
-import { LEVELS, levelById } from './levels.js?v=e6c7249f';
-import { ITEMS, ITEM_IDS, cellsOf, turnsOf, blastAt } from './items.js?v=e6c7249f';
-import { newRun, step, scoreRun, DT, TIME, makeWorld } from './sim.js?v=e6c7249f';
-import { Bot, Planner, field, fits, usedCells, settle, choosePlace } from './bots.js?v=e6c7249f';
-import { lineAt, lineTime } from './eye.js?v=e6c7249f';
+import { LEVELS, levelById } from './levels.js?v=c5a3aadf';
+import { ITEMS, ITEM_IDS, cellsOf, turnsOf, blastAt } from './items.js?v=c5a3aadf';
+import { newRun, step, scoreRun, DT, TIME, makeWorld } from './sim.js?v=c5a3aadf';
+import { Bot, Planner, field, fits, usedCells, settle, choosePlace } from './bots.js?v=c5a3aadf';
+import { lineAt, lineTime } from './eye.js?v=c5a3aadf';
 
 export const BOX = { w: 16, h: 9 };                              // the supply crate everybody picks from
 /** what somebody presses during a run, as one small number (it also travels over the network) */
