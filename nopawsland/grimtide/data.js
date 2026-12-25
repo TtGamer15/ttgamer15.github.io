@@ -8,6 +8,9 @@
 // Add a plant: put it in the area's `plants` list as { name: '...', text: '...' }.
 // A creature's picture is img/<img>.webp; its size is shown next to a fox (0.97 m tall).
 // Places are pinned on the map with x, y in map units (the island is about 260 wide).
+// The robots live in `robots`, on the ??? tab. They aren't creatures, so the quiz and the creature count leave them out.
+//   Add a robot: a new entry in robots.list. Its versions go from the first to the last: `added` is what was new, `failed` is what went wrong, `left` is what you can still find.
+//   `works: true` marks the version that runs. A version nobody has found only needs `left`.
 
 window.GRIMTIDE = {
   island: {
@@ -256,6 +259,38 @@ window.GRIMTIDE = {
     'fuel-depot': { name: 'Fuel depot', area: 'desert', x: 150, y: 284, text: 'Rows of fuel drums baking in the sun.' },
     'shipwreck': { name: 'Shipwreck', area: 'beaches', x: 80, y: 276, img: 'wreck', text: 'A rusted hull stuck on the southwest shore.' },
     'blast-site': { name: 'Blast site', area: 'ocean', x: 345, y: 45, img: 'blast', text: 'Off the northeast coast. Watch the trailer to see why.' },
+  },
+
+  robots: {
+    name: '???', where: 'All over the island', short: 'These aren\u2019t animals',
+    text: 'These aren\u2019t animals. Somebody builds them, and nobody knows who. What\u2019s left of the old ones is scattered all over the island.',
+    list: [
+      { id: 'arachey', name: 'Arachey', img: 'robots/arachey', size: '1.94 m tall',
+        text: 'Twice as tall as a fox and made of steel. It punches, stomps and bites, and you can see its red wires through the holes in its shell. It took a lot of tries before one of them worked.',
+        versions: [
+          { id: 'v1', name: 'V1', img: 'robots/arachey-v1', added: 'A head with two eyes and a jaw.',
+            failed: 'It could see you and it could bite. It just couldn\u2019t go anywhere.', left: 'The head. One eye is missing.' },
+          { id: 'v2', name: 'V2', img: 'robots/arachey-v2', added: 'A body, and two legs to walk on.',
+            failed: 'The ankles were too thin. One of them snapped.', left: 'Two boots. One of them is still standing.' },
+          { id: 'v2b', name: 'V2b', img: 'robots/arachey-v2b', added: 'Stronger ankles, and a tail to keep its balance.',
+            failed: 'The legs held. Everything above the belt came off.', left: 'The bottom half. It never fell over.' },
+          { id: 'v3', name: 'V3', img: 'robots/arachey-v3', added: 'Arms, with hands that can grab.',
+            failed: 'It got too heavy and sank into the ground.', left: 'One arm, still reaching out.' },
+          { id: 'v3b', name: 'V3b', img: 'robots/arachey-v3b', added: 'Much stronger arms, to pull itself out of the ground.',
+            failed: 'It got out as far as the shoulders. Then it got stuck.', left: 'The head and both arms. The rest is still down there.' },
+          { id: 'v4', name: 'V4', img: 'robots/arachey-v4', added: 'Better steel, and a shell that\u2019s closed on every side.',
+            failed: 'The heat couldn\u2019t get out, so the shell burst.', left: 'An empty shell with its cables hanging out.' },
+          { id: 'v5', name: 'V5', img: 'robots/arachey-v5', added: 'Holes in the shell, to let the heat out.',
+            failed: 'It tore in half. The front half kept going.', left: 'The front half. It dragged itself along on one arm until it stopped.' },
+          { id: 'v6', name: 'V6', img: 'robots/arachey-v6', added: 'Fists made for punching.',
+            failed: 'It punched so hard that its own arm came off.', left: 'Everything except the right arm and the head. Nobody knows where the head went.' },
+          { id: 'v6b', name: 'V6b', img: 'robots/arachey-v6b', added: 'Boots for stomping, and a much stronger bite.',
+            failed: 'It stomped until a leg came off, and bit until the jaw did too.', left: 'Nearly all of it, lying on its back.' },
+          { id: 'v7', name: 'V7', img: 'robots/arachey-v7', left: 'Nobody has found a single piece of it.' },
+          { id: 'v7b', name: 'V7b', img: 'robots/arachey-v7b', added: 'Everything from the others, and this time it holds together.',
+            failed: 'Nothing. That\u2019s the problem.', left: 'All of it. It\u2019s walking around out there.', works: true },
+        ] },
+    ],
   },
 
   links: {

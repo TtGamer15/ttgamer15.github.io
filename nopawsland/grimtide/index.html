@@ -16,7 +16,7 @@
 <style>
 :root{
   --sea:#19b3e6; --night:#1c0b55; --night2:#28136f; --night3:#341c88; --paper:#fff5d9; --muted:#c7bdf0; --pink:#ff2e7e;
-  --mountains:#9d5ee8; --jungle:#14d19c; --swamp:#3b12a6; --grassland:#8de79c; --desert:#ffb412; --beaches:#fff0ae; --ocean:#19b3e6;
+  --mountains:#9d5ee8; --jungle:#14d19c; --swamp:#3b12a6; --grassland:#8de79c; --desert:#ffb412; --beaches:#fff0ae; --ocean:#19b3e6; --robots:#ff3d49;
   --display:'Big Shoulders Display', 'Arial Narrow', sans-serif; --body:'Atkinson Hyperlegible', system-ui, sans-serif;
   --pane:420px;
 }
@@ -47,16 +47,25 @@ a{color:inherit}
 .mapwrap{position:relative;min-height:0}
 .mapbox{position:relative;overflow:hidden;background:var(--sea);height:100%}
 #map{width:100%;height:100%;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.reg{cursor:pointer;transition:opacity .25s,filter .2s;stroke:var(--night);stroke-opacity:.35;stroke-width:.7;stroke-linejoin:round}
+.reg{cursor:pointer;transition:opacity .25s,filter .2s,fill .45s;stroke:var(--night);stroke-opacity:.35;stroke-width:.7;stroke-linejoin:round}
 .reg:hover{filter:brightness(1.1)}
 .reg:focus{outline:none}
 .reg:focus-visible{stroke:var(--pink);stroke-opacity:1;stroke-width:2}
 #map.picked .reg:not(.on){opacity:.38}
 .reg.on{stroke:var(--paper);stroke-opacity:1;stroke-width:1.6}
-.sea{cursor:pointer}
+.sea{cursor:pointer;transition:fill .45s}
+/* ??? tab: the whole map goes dark */
+#map.odd{--night:#17181d;--sea:#1e2027;--mountains:#454955;--jungle:#3a3d48;--swamp:#30333c;--grassland:#4d515e;--desert:#424550;--beaches:#6a6d7a}
+#map.picked.odd .reg:not(.on){opacity:1}
+#map.picked.odd .lbl:not(.on),#map.odd .pin{opacity:0}
+#map.odd .pin{pointer-events:none}
+#map.odd .waves{opacity:.3}
+.oddmark{font:900 118px var(--display);letter-spacing:.03em;text-anchor:middle;fill:var(--robots);opacity:0;pointer-events:none}
+#map.odd .oddmark{opacity:1;animation:poweron .9s ease-out}
+@keyframes poweron{0%{opacity:0}35%{opacity:1}55%{opacity:.5}100%{opacity:1}}
 .lbl{font:900 15px var(--display);letter-spacing:.02em;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke-width:3px;stroke-linejoin:round;transition:opacity .25s}
 #map.picked .lbl:not(.on){opacity:.35}
-.pin{cursor:pointer}
+.pin{cursor:pointer;transition:opacity .25s}
 .pin .dot{fill:var(--pink);stroke:var(--night);stroke-width:1.1}
 .pin .hit{fill:transparent}
 .pin text{font:700 7.4px var(--body);fill:var(--paper);stroke:var(--night);stroke-width:2.2px;paint-order:stroke;stroke-linejoin:round;opacity:0;transition:opacity .2s;pointer-events:none}
@@ -119,6 +128,32 @@ a{color:inherit}
 .minis{display:flex;flex-wrap:wrap;gap:6px}
 .minis button{padding:6px 12px;border-radius:999px;border:0;background:var(--night2);cursor:pointer;font-weight:700;font-size:14px}
 .minis button:hover{background:var(--night3)}
+/* the robots: one red wire from the first version to the one that works */
+.pane h2.odd{color:var(--robots)}
+.robot h3{font-size:36px;margin:16px 0 6px}
+.robot h4{font:800 22px/1.1 var(--display);margin:26px 0 4px}
+.robot .shot{margin-top:18px}
+.wire{list-style:none;margin:14px 0 0;padding:0 0 0 28px;display:grid;gap:10px;position:relative}
+.wire::before{content:'';position:absolute;left:6px;top:26px;bottom:0;width:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='48'%3E%3Cpath d='M6 0C8.6 8 9.4 10 9.4 12S8.6 16 6 24 2.6 34 2.6 36 3.4 40 6 48' fill='none' stroke='%23ff3d49' stroke-width='4'/%3E%3C/svg%3E") repeat-y}
+.wire li{position:relative}
+.wire li::before{content:'';position:absolute;z-index:1;left:-28px;top:16px;width:24px;height:24px;box-sizing:border-box;border-radius:50%;background:var(--night);border:4px solid var(--robots)}
+.wire li.live::before{background:var(--robots);box-shadow:0 0 0 5px rgba(255,61,73,.3)}
+.wire li:last-child::after{content:'';position:absolute;left:-28px;top:28px;bottom:0;width:24px;background:var(--night)}
+.wire button{width:100%;display:grid;grid-template-columns:minmax(0,148px) minmax(0,1fr);padding:0;border:0;border-radius:12px;background:var(--night2);overflow:hidden;text-align:left;cursor:pointer}
+.wire button:hover{background:var(--night3)}
+.wire .pic{background:#767069;display:block}
+.wire img{width:100%;height:auto;aspect-ratio:4/3;display:block;object-fit:cover}
+.wire .t{padding:9px 12px 12px;font-size:14px;line-height:1.35;display:block}
+.wire .t b{display:block;font:900 26px/1 var(--display);margin:0 0 5px}
+.wire .t span{display:block;margin-top:4px}
+.wire .t i{font-style:normal;color:var(--muted)}
+.wire .t .n i{color:#ff7a82;font-weight:700}
+/* flipping through the versions: the picture stays where it is */
+dialog.flip{--top:min(8dvh,76px);margin-top:var(--top);margin-bottom:auto;max-height:calc(100dvh - var(--top) - 12px)}
+.vers{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.vers button{padding:5px 10px;border:0;border-radius:999px;background:var(--night2);font-weight:700;font-size:14px;cursor:pointer}
+.vers button:hover{background:var(--night3)}
+.vers button[aria-current]{background:var(--robots);color:#17181d}
 .foot{margin-top:34px;padding-top:16px;border-top:2px solid var(--night2);color:var(--muted);font-size:13px}
 .foot a{color:var(--paper)}
 
@@ -208,7 +243,7 @@ dialog[open]{animation:pop .22s ease-out}
   const pat = el('pattern', { id: 'waves', width: 22, height: 14, patternUnits: 'userSpaceOnUse' }, defs);
   el('path', { d: 'M2 9 q3.5 -4 7 0 M13 3 q3.5 -4 7 0', fill: 'none', stroke: '#fff', 'stroke-opacity': '.22', 'stroke-width': '.8', 'stroke-linecap': 'round' }, pat);
   const sea = el('rect', { x: -400, y: -400, width: 1200, height: 1200, fill: 'var(--sea)', class: 'sea' });
-  el('rect', { x: -400, y: -400, width: 1200, height: 1200, fill: 'url(#waves)', 'pointer-events': 'none' });
+  el('rect', { x: -400, y: -400, width: 1200, height: 1200, fill: 'url(#waves)', class: 'waves', 'pointer-events': 'none' });
 
   const grid = el('g', { class: 'grid', 'aria-hidden': 'true' });
   for (let i = 0; i <= GRID.cols.length; i++) el('line', { x1: GRID.x0 + i * GRID.cell, y1: GRID.y0, x2: GRID.x0 + i * GRID.cell, y2: GRID.y0 + GRID.rows * GRID.cell }, grid);
@@ -240,6 +275,8 @@ dialog[open]{animation:pop .22s ease-out}
   lbls.beaches.textContent = 'Beaches';
   lbls.ocean = el('text', { x: 342, y: 300, class: 'lbl', fill: 'var(--night)', stroke: 'var(--sea)' });
   lbls.ocean.textContent = 'Ocean';
+
+  el('text', { x: 183, y: 222, class: 'oddmark', 'aria-hidden': 'true' }).textContent = D.robots.name;
 
   // compass
   const cp = el('g', { transform: 'translate(352 300)', 'aria-hidden': 'true', 'pointer-events': 'none', opacity: '.9' });
@@ -298,10 +335,11 @@ dialog[open]{animation:pop .22s ease-out}
 
   // ---------- legend ----------
   const legend = $('legend');
-  for (const a of D.areas) {
+  for (const a of [...D.areas, { id: 'robots', name: D.robots.name }]) {
     const b = document.createElement('button');
     b.className = 'chip'; b.dataset.id = a.id; b.setAttribute('aria-pressed', 'false');
     b.innerHTML = `<i style="background:var(--${a.id})"></i>${esc(a.name.replace('The ', ''))}`;
+    if (a.id === 'robots') b.setAttribute('aria-label', '???, the robots');
     b.onclick = () => go(state.area === a.id && !state.place ? '' : a.id);
     legend.appendChild(b);
   }
@@ -339,7 +377,8 @@ dialog[open]{animation:pop .22s ease-out}
     <p class="soft">Tap an area on the map, or pick one below.</p>
     <a class="quizcard" href="quiz.html"><span><b>Take the creature quiz</b><small>You get a name, you match the details.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
     <h3>Areas</h3>
-    <ul class="areas">${D.areas.map((a) => `<li><button data-area="${a.id}"><i style="background:var(--${a.id})"></i><span><b>${esc(a.name)}</b><small>${esc(countLine(a))}</small></span></button></li>`).join('')}</ul>
+    <ul class="areas">${D.areas.map((a) => `<li><button data-area="${a.id}"><i style="background:var(--${a.id})"></i><span><b>${esc(a.name)}</b><small>${esc(countLine(a))}</small></span></button></li>`).join('')}
+      <li><button data-area="robots"><i style="background:var(--robots)"></i><span><b>${esc(D.robots.name)}</b><small>${esc(D.robots.short)}</small></span></button></li></ul>
     ${foot}`;
 
   const areaPane = (a) => {
@@ -374,10 +413,52 @@ dialog[open]{animation:pop .22s ease-out}
       ${foot}`;
   };
 
+  // ---------- robots ----------
+  const versionRow = (r) => (v) => `<li${v.works ? ' class="live"' : ''}><button data-robot="${r.id}/${v.id}"><span class="pic"><img src="img/${v.img}.webp" alt="" loading="lazy" width="480" height="360"></span><span class="t"><b>${esc(v.name)}</b>${v.added ? `<span class="n"><i>New:</i> ${esc(v.added)}</span><span><i>Went wrong:</i> ${esc(v.failed)}</span>` : `<span>${esc(v.left)}</span>`}</span></button></li>`;
+  const robotPart = (r) => `
+      <section class="robot">
+        <img class="shot" src="img/${r.img}.webp" alt="The ${esc(r.name)}, roaring" width="640" height="360">
+        <h3>${esc(r.name)}</h3>
+        <p class="lead">${esc(r.text)}</p>
+        <h4>Every version</h4>
+        <p class="soft">The robot on the wall shows what each version had. Red is what was new.</p>
+        <ol class="wire">${r.versions.map(versionRow(r)).join('')}</ol>
+      </section>`;
+  const robotsPane = () => `
+      <button class="back" data-area="">${icon.back}Whole island</button>
+      <h2 class="odd">${esc(D.robots.name)}</h2>
+      <p class="where">${esc(D.robots.where)}</p>
+      <p class="lead">${esc(D.robots.text)}</p>
+      ${D.robots.list.map(robotPart).join('')}
+      <h3>More robots</h3>
+      <div class="cards">${unknownCard()}</div>
+      ${foot}`;
+  const findRobot = (key) => { const [rid, vid] = key.split('/'), r = D.robots.list.find((x) => x.id === rid), i = r ? r.versions.findIndex((x) => x.id === vid) : -1; return i < 0 ? null : { r, i, v: r.versions[i] }; };
+  let shown = '';                                        // the version in the pop-up, so the arrow keys can flip through them
+  const openRobot = (key, push = true) => {
+    const f = findRobot(key); if (!f) return;
+    const { r, v } = f, flip = pop.open && shown; shown = key; pop.classList.add('flip');
+    const facts = [['New', v.added], ['Went wrong', v.failed], ['What\u2019s left', v.left], ['Size', v.works && `${r.size}. A fox is 0.97 m tall.`]].filter((x) => x[1]);
+    $('popIn').innerHTML = `
+      <img src="img/${v.img}.webp" alt="${esc(`${r.name} ${v.name}. ${v.left}`)}" width="480" height="360">
+      <div class="in">
+        <div class="vers" role="group" aria-label="Every version">${r.versions.map((x) => `<button data-robot="${r.id}/${x.id}"${x === v ? ' aria-current="true"' : ''}>${esc(x.name)}</button>`).join('')}</div>
+        <h2 id="popName">${esc(r.name)} ${esc(v.name)}</h2>
+        <dl class="notes">${facts.map(([k, t]) => `<dt>${esc(k)}</dt><dd>${esc(t)}</dd>`).join('')}</dl>
+      </div>`;
+    if (!pop.open) { pop.showModal(); for (const x of r.versions) new Image().src = `img/${x.img}.webp`; }
+    if (flip) $('popIn').querySelector('[aria-current]').focus({ preventScroll: true });
+    if (push) history.replaceState(null, '', '#robot-' + key.replace('/', '-'));
+  };
+  pop.addEventListener('keydown', (e) => {
+    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], f = shown && findRobot(shown); if (!d || !f) return;
+    const n = f.r.versions[f.i + d]; if (n) { e.preventDefault(); openRobot(`${f.r.id}/${n.id}`); }
+  });
+
   // ---------- creature pop-up ----------
   const openCreature = (id, push = true) => {
     const c = D.creatures[id]; if (!c) return;
-    const a = AREA[c.area];
+    const a = AREA[c.area]; shown = ''; pop.classList.remove('flip');
     $('popIn').innerHTML = `
       ${c.img ? `<img src="img/${c.img}.webp" alt="${esc(c.name)}" width="480" height="360">` : `<div class="ph" style="background:var(--${a.id});color:var(--night)">?</div>`}
       <div class="in">
@@ -393,25 +474,30 @@ dialog[open]{animation:pop .22s ease-out}
   };
   $('popX').onclick = () => pop.close();
   pop.addEventListener('click', (e) => { if (e.target === pop) pop.close(); });
-  pop.addEventListener('close', () => history.replaceState(null, '', state.place ? '#place-' + state.place : state.area ? '#' + state.area : location.pathname));
+  pop.addEventListener('close', () => { shown = ''; history.replaceState(null, '', state.place ? '#place-' + state.place : state.area ? '#' + state.area : location.pathname); });
 
   // ---------- state ----------
   const state = { area: '', place: '' };
+  const target = () => {                                 // what the map should show for the current state
+    const p = state.place && D.places[state.place];
+    return p ? fit({ x: p.x - 30, y: p.y - 30, w: 60, h: 60 }) : state.area && state.area !== 'robots' ? areaBox(state.area) : fullView();
+  };
   function go(area, place = '', opts = {}) {
     state.area = area; state.place = place;
-    svg.classList.toggle('picked', !!area);
+    const odd = area === 'robots';
+    svg.classList.toggle('picked', !!area); svg.classList.toggle('odd', odd);
     for (const [id, p] of Object.entries(regs)) p.classList.toggle('on', id === area);
     for (const [id, t] of Object.entries(lbls)) t.classList.toggle('on', id === area);
     for (const [id, g] of Object.entries(pins)) {
       g.classList.toggle('on', id === place);
       g.classList.toggle('show', id === 'blast-site' || (!!area && D.places[id].area === area));
     }
-    for (const c of legend.children) c.setAttribute('aria-pressed', String(c.dataset.id === area));
-    paneIn.innerHTML = place ? placePane(place) : area ? areaPane(AREA[area]) : overview();
-    if (!opts.keepScroll) pane.scrollTop = 0;
+    for (const c of legend.children) { c.setAttribute('aria-pressed', String(c.dataset.id === area)); if (c.dataset.id === area) legend.scrollLeft = c.offsetLeft - (legend.clientWidth - c.offsetWidth) / 2; }
+    paneIn.innerHTML = place ? placePane(place) : odd ? robotsPane() : area ? areaPane(AREA[area]) : overview();
+    pane.scrollTop = 0;
+    if (pane.getBoundingClientRect().top < 0) scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });   // on a phone the list is far below the map
     const band = paneIn.querySelector('.band'); if (!band && area) paneIn.insertAdjacentHTML('afterbegin', `<div class="band" style="background:var(--${area})"></div>`);
-    const p = place && D.places[place];
-    zoomTo(place ? fit({ x: p.x - 30, y: p.y - 30, w: 60, h: 60 }) : area ? areaBox(area) : fullView());
+    zoomTo(target());
     if (!opts.noHash) history.replaceState(null, '', place ? '#place-' + place : area ? '#' + area : location.pathname);
   }
 
@@ -427,20 +513,22 @@ dialog[open]{animation:pop .22s ease-out}
     e.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles: true }));
   });
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-creature],[data-place],[data-area]'); if (!b || svg.contains(b)) return;
+    const b = e.target.closest('[data-creature],[data-robot],[data-place],[data-area]'); if (!b || svg.contains(b)) return;
     if (b.dataset.creature) return openCreature(b.dataset.creature);
+    if (b.dataset.robot) return openRobot(b.dataset.robot);
     if (b.dataset.place) return go(D.places[b.dataset.place].area, b.dataset.place);
     if ('area' in b.dataset) { if (pop.open) pop.close(); go(b.dataset.area); }
   });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.open && (state.area || state.place)) go(state.place ? state.area : ''); });
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => go(state.area, state.place, { keepScroll: true, noHash: true }), 120); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => zoomTo(target()), 120); });
 
-  // deep links: #jungle, #place-bunker, #creature-glama
+  // deep links: #jungle, #place-bunker, #creature-glama, #robots, #robot-arachey-v2b
   const fromHash = () => {
     const h = decodeURIComponent(location.hash.slice(1));
     if (h.startsWith('place-') && D.places[h.slice(6)]) return go(D.places[h.slice(6)].area, h.slice(6), { noHash: true });
     if (h.startsWith('creature-') && D.creatures[h.slice(9)]) { const c = D.creatures[h.slice(9)]; go(c.area, '', { noHash: true }); return openCreature(h.slice(9), false); }
-    go(AREA[h] ? h : '', '', { noHash: true });
+    if (h.startsWith('robot-')) { const k = h.slice(6).replace(/-(?=[^-]*$)/, '/'); if (findRobot(k)) { go('robots', '', { noHash: true }); return openRobot(k, false); } }
+    go(AREA[h] || h === 'robots' ? h : '', '', { noHash: true });
   };
   addEventListener('hashchange', fromHash);
   requestAnimationFrame(fromHash);
