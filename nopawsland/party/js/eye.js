@@ -1,5 +1,5 @@
 // When a match starts it gets dark, a round yellow light goes on, and somebody says something. Once: it does not come back between the runs.
-import { LINES } from './voice.js?v=c5a3aadf';
+import { LINES } from './voice.js?v=ac7b2159';
 const STORY = 6, WORDS = LINES.length - STORY, MIX = [0, 2, 1, 3];
 /** what is said before the n-th match on this device: first the longer lines, in order. After that a laugh or a word most of the time, and a piece of the story every third match */
 export const lineAt = (n) => { if (n < STORY) return n; const m = n - STORY, k = Math.floor(m / 3); return m % 3 === 2 ? k % STORY : STORY + MIX[(m - k) % WORDS]; };

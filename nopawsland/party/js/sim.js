@@ -1,6 +1,6 @@
 // The rules of a run: moving, traps, toys. No drawing in here, so the same code runs on every device, in the bots' heads and in the tests.
 // 1 unit = one cell, y grows downwards, a player's (x, y) is the middle of its feet.
-import { ITEMS, cellsOf, DIR } from './items.js?v=c5a3aadf';
+import { ITEMS, cellsOf, DIR } from './items.js?v=ac7b2159';
 
 export const DT = 1 / 60;
 export const P = { w: .8, h: 1.15, run: 7.8, accG: 66, accA: 46, fric: 62, drag: 11, g: 42, jump: 16.4, cut: .45, fall: 18, slide: 5, wx: 8.6, wy: 14, climb: 9.6, hold: .17, again: .23, coyote: .09, buffer: .11 };      // climb: a tap on a wall. hold: keep the button down this long and it is a leap off the wall instead

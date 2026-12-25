@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#1c0b55">
 <link rel="icon" href="img/icon.png">
 <link rel="preload" href="fonts/shoulders-900.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="party.css?v=c5a3aadf">
+<link rel="stylesheet" href="party.css?v=ac7b2159">
 </head>
 <body class="home">
 
@@ -94,7 +94,7 @@
     <h2>About No Paw's Land Party</h2>
     <p>This is a small free game next to the real one. <a href="https://github.com/TtGamer15/no-paws-land">No Paw's Land</a> is a VR war game with foxes that is still being made. The creatures, the places and the bad ideas in here all come from its island, Grimtide. You can meet the rest of them on the <a href="https://ttgamer15.github.io/nopawsland/grimtide/">Grimtide map</a>.</p>
     <p>Your name, your creature and your settings are only saved on this device.</p>
-    <details class="cred"><summary>Credits</summary><p>Creatures, places and ideas: Tt and Siguy. Drawings, music and code were made for this game with the help of AI.</p><p>Some of the sound effects are from Kenney's starter kits (kenney.nl, CC0). The instruments in the music are single notes of FluidR3 GM by Frank Wen, from midi-js-soundfonts by Benjamin Gleitzman (Creative Commons Attribution 3.0), mixed into new music. The voice in the dark was made with eSpeak NG. Fonts: Big Shoulders Display by Patric King and Atkinson Hyperlegible by the Braille Institute, both under the SIL Open Font License.</p><p>When you play in a room, the nicknames you type and what happens in the match go through free public message servers. Nothing is saved there, and there are no accounts, ads or trackers.</p></details>
+    <details class="cred"><summary>Credits</summary><p>Creatures, places and ideas: Tt and Siguy. Drawings, music and code were made for this game with the help of AI.</p><p>Some of the sound effects are from Kenney's starter kits (kenney.nl, CC0). The instruments in the music are single notes of FluidR3 GM by Frank Wen, from midi-js-soundfonts by Benjamin Gleitzman (Creative Commons Attribution 3.0), mixed into new music. The voice in the dark was made with eSpeak NG. Fonts: Big Shoulders Display by Patric King and Atkinson Hyperlegible by the Braille Institute, both under the SIL Open Font License.</p><p>When you play in a room, your device finds the others through free public message servers and then connects to them directly where it can, like most games without a server of their own. The others in the room get your nickname and what you do in the match, and their devices get to know your internet address (IP address), so share your code only with people you know. Nothing is saved, and there are no accounts, ads or trackers.</p></details>
     <p class="foot">&copy; 2026 Tt and Siguy. No Paw's Land.</p>
   </section>
 </div>
@@ -129,11 +129,11 @@
   <div id="endPanel" hidden><h2 id="endTitle"></h2><div class="acts"><button class="btn big" data-act="again">Play again</button><button class="btn big paper" data-act="tolobby">Change something</button></div></div>
 </div>
 
-<dialog id="pause"><div class="in"><h2>Paused</h2><div class="menu"><button class="btn big" data-act="resume">Keep playing</button><button class="btn quiet" data-act="giveup" id="giveupBtn">Give up this run</button><button class="btn quiet" data-act="side" id="sideBtn" hidden>Play sideways</button><button class="btn quiet" data-act="full" id="fullBtn">Full screen</button><label class="sl">Sounds <input type="range" id="volS" min="0" max="1" step=".05"></label><label class="sl">Music <input type="range" id="volM" min="0" max="1" step=".05"></label><button class="btn quiet" data-act="quit">Leave the match</button></div></div></dialog>
+<dialog id="pause"><div class="in"><h2>Paused</h2><p class="how" data-how></p><div class="menu"><button class="btn big" data-act="resume">Keep playing</button><button class="btn quiet" data-act="giveup" id="giveupBtn">Give up this run</button><button class="btn quiet" data-act="side" id="sideBtn" hidden>Play sideways</button><button class="btn quiet" data-act="full" id="fullBtn">Full screen</button><label class="sl">Sounds <input type="range" id="volS" min="0" max="1" step=".05"></label><label class="sl">Music <input type="range" id="volM" min="0" max="1" step=".05"></label><button class="btn quiet" data-act="quit">Leave the match</button></div></div></dialog>
 <dialog id="joinDlg"><form class="in" method="dialog"><h2>Join a room</h2><p id="roomHint"></p><div id="roomList" hidden></div><input id="codeIn" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code" placeholder="ABCD"><p class="err" id="joinErr" role="status"></p><div class="acts"><button class="btn big" id="joinGo" type="button">Join</button><button class="btn quiet" value="no" id="joinNo">Never mind</button></div></form></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="load" class="screen"><p>Loading</p><div class="lb"><i></i></div></div>
 <noscript><p style="padding:20px">This game needs JavaScript.</p></noscript>
-<script type="module" src="js/main.js?v=c5a3aadf"></script>
+<script type="module" src="js/main.js?v=ac7b2159"></script>
 </body>
 </html>

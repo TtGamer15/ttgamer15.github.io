@@ -1,18 +1,18 @@
 // Puts everything together: the page, the lobby, the match on the screen.
-import { loadArt, CREATURES, MOBS, INFO, drawCreature, drawFace } from './art.js?v=c5a3aadf';
-import { loadPieces } from './gfx.js?v=c5a3aadf';
-import { loadStage, stageReady } from './stage.js?v=c5a3aadf';
-import { LEVELS, levelById } from './levels.js?v=c5a3aadf';
-import { Game, BOX } from './game.js?v=c5a3aadf';
-import { View, pcol } from './render.js?v=c5a3aadf';
-import { Input, touchPad, SRC, turn, local, padsWork } from './input.js?v=c5a3aadf';
-import { ITEMS } from './items.js?v=c5a3aadf';
-import { Demo } from './demo.js?v=c5a3aadf';
-import { DT } from './sim.js?v=c5a3aadf';
-import { Sound, soundFor } from './audio.js?v=c5a3aadf';
-import { Host, Guest, newCode, getRoom, watchRooms, TOK } from './net.js?v=c5a3aadf';
-import { seen, onSeen, look } from './seen.js?v=c5a3aadf';
-import { loadFonts } from './fonts.js?v=c5a3aadf';
+import { loadArt, CREATURES, MOBS, INFO, drawCreature, drawFace } from './art.js?v=ac7b2159';
+import { loadPieces } from './gfx.js?v=ac7b2159';
+import { loadStage, stageReady } from './stage.js?v=ac7b2159';
+import { LEVELS, levelById } from './levels.js?v=ac7b2159';
+import { Game, BOX } from './game.js?v=ac7b2159';
+import { View, pcol } from './render.js?v=ac7b2159';
+import { Input, touchPad, SRC, turn, local, padsWork } from './input.js?v=ac7b2159';
+import { ITEMS } from './items.js?v=ac7b2159';
+import { Demo } from './demo.js?v=ac7b2159';
+import { DT } from './sim.js?v=ac7b2159';
+import { Sound, soundFor } from './audio.js?v=ac7b2159';
+import { Host, Guest, newCode, getRoom, watchRooms, TOK } from './net.js?v=ac7b2159';
+import { seen, onSeen, look } from './seen.js?v=ac7b2159';
+import { loadFonts } from './fonts.js?v=ac7b2159';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const store = { get(k, d) { try { const v = localStorage.getItem('npl-party.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('npl-party.' + k, JSON.stringify(v)); } catch (e) { /* private window */ } } };
@@ -134,12 +134,18 @@ async function noRooms() {
   App.noRoom = own ? 'off' : 'link'; $('#joinBtn').hidden = false; if (App.screen === 'lobby') room(); if (dlg.open) openRooms();
 }
 const LINK = () => location.origin + location.pathname + '#' + App.net.code;
+/** how the other devices are connected. A direct line is a lot quicker than the way over the servers */
+function howText() {
+  const n = App.net, r = n && (n.room || n.main); if (!n) return ''; if (App.guest) return n.state !== 'ok' ? 'Connecting' : !r.near ? 'Connected' : `${r.near() ? 'Connected directly' : 'Connected through a server, so a bit slower'} (${Math.round(n.rtt * 1000)} ms)`;
+  const l = r.near ? [...n.links.keys()] : [], d = l.filter((id) => r.near(id)).length; return !l.length ? '' : d === l.length ? 'Connected directly' : d ? `${d} connected directly, ${l.length - d} through a server` : 'Connected through a server, so a bit slower';
+}
+setInterval(() => { const s = howText(); for (const e of $$('[data-how]')) if (e.textContent !== s) e.textContent = s; }, 1000);
 function roomText() {
   if (App.noRoom && !App.net) return `<b>${NOROOM[App.noRoom][0]}</b><p>${NOROOM[App.noRoom][1]}</p>`;
-  const n = App.net, web = !!(App.rooms && App.rooms.web); if (App.guest) return `<b>Room ${n.code}</b><p>${n.state === 'ok' ? 'Connected' : 'Connecting'}</p>`;
+  const n = App.net, web = !!(App.rooms && App.rooms.web); if (App.guest) return `<b>Room ${n.code}</b><p data-how>${howText()}</p>`;
   if (!n) return `<b>Other phones and computers</b><p>${web ? 'Friends play along on their own screen, wherever they are. Open a room and send them the link or the code.' : 'Friends play along on their own screen. Invite them by email first (with Share): a public link alone can\u2019t connect players.'}</p><button class="btn quiet" data-act="room">Open a room</button>`;
   const k = App.slots.filter((s) => s.kind === 'net').length; if (n.state === 'bad') return '<b>No room right now</b><p>The connection did not work. Try again in a moment.</p><button class="btn quiet" data-act="room">Try again</button>';
-  return `<b>${n.state === 'ok' ? 'Room is open' : 'Connecting'}</b><span class="code">${n.code}</span><p>${k ? `${k} ${k === 1 ? 'player is' : 'players are'} in on another device.` : web ? 'Send your friends the link. Or they open this page, tap Join a room and type the code.' : 'Open this page on the other device and choose Join a room. A friend needs your email invite for that.'}</p><div class="two">${web ? '<button class="btn" data-act="link">Send the link</button>' : ''}<button class="btn quiet" data-act="shut">Close the room</button></div>`;
+  return `<b>${n.state === 'ok' ? 'Room is open' : 'Connecting'}</b><span class="code">${n.code}</span><p>${k ? `${k} ${k === 1 ? 'player is' : 'players are'} in on another device.` : web ? 'Send your friends the link. Or they open this page, tap Join a room and type the code.' : 'Open this page on the other device and choose Join a room. A friend needs your email invite for that.'}</p><p data-how>${howText()}</p><div class="two">${web ? '<button class="btn" data-act="link">Send the link</button>' : ''}<button class="btn quiet" data-act="shut">Close the room</button></div>`;
 }
 function room() { if (small()) { if (App.screen === 'lobby') phone(); return; } const r = $('#room'); r.hidden = !App.rooms && !App.net && !App.noRoom; if (!r.hidden) r.innerHTML = roomText(); }
 /** the name other devices see for this room */
@@ -185,7 +191,7 @@ function joinRoom(code, back) {
     ready: () => { $('#joinGo').disabled = false; if (dlg.open) dlg.close(); request({ k: 'add', src: mySrc(), name: store.get('name', ''), c: store.get('c', 'glama') }); show('lobby'); lobby(); }, lobby: (l) => { App.slots = l.slots; App.opts = l.opts; if (App.screen === 'lobby') lobby(); }, start: (m) => guestStart(m), end: () => { if (App.screen === 'game') { App.G = null; show('lobby'); lobby(); } },
     slow: () => { if (!back) $('#joinErr').textContent = `Room ${code} isn't there yet. It has to be open on the other screen. You get in as soon as it is.`; $('#joinGo').disabled = false; },
     gone: (bye) => { if (bye) { stop('The room was closed.'); return; } leaveRoom(); if (App.screen !== 'home') show('home'); openJoin(code); joinRoom(code, true); },
-    fail: () => stop(App.rooms && App.rooms.web ? 'The room servers can\u2019t be reached. Try another Wi-Fi or mobile data.' : 'The room can\u2019t be reached right now. Try again in a moment.'), state: () => { if (App.screen === 'lobby') room(); },
+    fail: () => stop('The room can\u2019t be reached right now. Try again in a moment.'), off: () => { if (!back) $('#joinErr').textContent = 'The room servers can\u2019t be reached. Check your internet. It keeps trying by itself.'; $('#joinGo').disabled = false; }, state: () => { if (App.screen === 'lobby') room(); },
   });
 }
 $('#joinGo').addEventListener('click', () => joinRoom($('#codeIn').value)); $('#codeIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); joinRoom($('#codeIn').value); } }); $('#codeIn').addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, ''); sound.ui('key'); });

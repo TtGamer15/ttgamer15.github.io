@@ -127,6 +127,7 @@ body.busy{overflow:hidden}
 .room .qr{background:#fff;border-radius:10px;padding:9px;width:132px;float:right;margin:0 0 6px 12px}
 .room .qr svg{display:block;width:100%;height:auto}
 .room p{color:var(--muted)}
+.how{color:var(--muted);font-size:15px;margin:-8px 0 14px}.how:empty,.room p:empty{display:none}
 .room .btn{margin-top:10px}
 .room .two{display:flex;flex-wrap:wrap;gap:9px}
 .lvls{display:grid;grid-template-columns:1fr 1fr;gap:8px}

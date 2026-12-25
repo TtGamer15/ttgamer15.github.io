@@ -1,7 +1,7 @@
 // All sound: one file with the effects, a few loops of music. Nothing plays before the first tap or key.
-import { SFX, LOOP } from './sounds.js?v=c5a3aadf';
-import { WAKE, LINES } from './voice.js?v=c5a3aadf';
-import { BEFORE } from './eye.js?v=c5a3aadf';
+import { SFX, LOOP } from './sounds.js?v=ac7b2159';
+import { WAKE, LINES } from './voice.js?v=ac7b2159';
+import { BEFORE } from './eye.js?v=ac7b2159';
 const AT = .2;                                                    // the loops have a bit of extra music on both ends
 export class Sound {
   constructor(store) { this.store = store; this.on = store.get('sound', true); this.vs = store.get('vs', .8); this.vm = store.get('vm', .55); this.buf = {}; this.last = {}; this.want = 'menu'; this.cur = null; this.n = 0; }

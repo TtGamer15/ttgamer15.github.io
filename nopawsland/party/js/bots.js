@@ -1,6 +1,6 @@
 // Computer players. They look for a way to the flag by trying moves ahead of time with the real rules (sim.js), then play it back.
-import { moveP, hurt, solid, DT, P, TIME } from './sim.js?v=c5a3aadf';
-import { ITEMS, ITEM_IDS, cellsOf, turnsOf } from './items.js?v=c5a3aadf';
+import { moveP, hurt, solid, DT, P, TIME } from './sim.js?v=ac7b2159';
+import { ITEMS, ITEM_IDS, cellsOf, turnsOf } from './items.js?v=ac7b2159';
 
 /** how far every cell is from the flag, walking round walls */
 export function field(W, noise = 0, rnd = Math.random) {
