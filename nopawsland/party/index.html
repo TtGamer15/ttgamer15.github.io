@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No Paw's Land Party</title>
+<meta name="description" content="Build a silly obstacle course, then race your friends through it. A party game with the creatures from No Paw's Land, on one screen or with every device its own.">
+<link rel="canonical" href="https://ttgamer15.github.io/nopawsland/party/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="No Paw&#39;s Land">
+<meta property="og:title" content="No Paw&#39;s Land Party">
+<meta property="og:description" content="Build a silly obstacle course, then race your friends through it. A party game with the creatures from No Paw's Land, on one screen or with every device its own.">
+<meta property="og:url" content="https://ttgamer15.github.io/nopawsland/party/">
+<meta property="og:image" content="https://ttgamer15.github.io/nopawsland/party/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1c0b55">
+<link rel="icon" href="img/icon.png">
+<link rel="preload" href="fonts/shoulders-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="party.css">
+</head>
+<body class="home">
+
+<!-- ============ the page ============ -->
+<div id="page">
+  <header class="bar">
+    <a class="logo" href="https://github.com/TtGamer15/no-paws-land" title="No Paw's Land on GitHub"><img src="img/npl-logo.webp" alt="No Paw's Land"></a>
+    <div class="grow"></div>
+    <button class="btn quiet ico" data-act="sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><g class="waves" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 9.5a4 4 0 0 1 0 5"/><path d="M18.5 7a7.5 7.5 0 0 1 0 10"/></g><path class="mute" d="M16 9l5 6m0-6l-5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    <a class="btn quiet mapBtn" href="https://ttgamer15.github.io/nopawsland/grimtide/">Grimtide map</a>
+  </header>
+
+  <section class="hero">
+    <canvas id="demo" aria-hidden="true"></canvas>
+    <div class="hero-in">
+      <h1 class="title" aria-label="No Paw's Land Party"><svg class="t1" viewBox="0 0 5745 900" aria-hidden="true"><path d="M40 835.5V35.5H257L317 290.5L372 703.5H398L370 378.5L358 35.5H503V835.5H275L215 573.5L174 166.5H146L172 528.5L185 835.5ZM788.5 845.5Q715 845.5 671.2 825.5Q627.5 805.5 607 761.2Q586.5 717 582.5 644.5Q582 627.5 581.2 598.8Q580.5 570 580.5 537Q580.5 504 581 474Q581.5 444 582.5 425.5Q586.5 354 606.8 310Q627 266 670.8 245.8Q714.5 225.5 788.5 225.5Q863 225.5 906.2 246Q949.5 266.5 969.5 310.5Q989.5 354.5 993.5 425.5Q994.5 442.5 995 471.5Q995.5 500.5 995.5 533.5Q995.5 566.5 995 596Q994.5 625.5 993.5 644.5Q989.5 716 969.5 760.2Q949.5 804.5 906.2 825Q863 845.5 788.5 845.5ZM788.5 733.5Q818 733.5 830.5 720.2Q843 707 843.5 682.5Q844.5 648 845.2 610.8Q846 573.5 846 535Q846 496.5 845.2 459.2Q844.5 422 843.5 387.5Q843 363.5 830.5 350.5Q818 337.5 788.5 337.5Q760 337.5 746.8 350.5Q733.5 363.5 732.5 387.5Q731.5 422 731 459.5Q730.5 497 730.5 535.2Q730.5 573.5 731 611Q731.5 648.5 732.5 682.5Q733.5 707 746.8 720.2Q760 733.5 788.5 733.5ZM1298 835.5V35.5H1491Q1603 35.5 1652.8 80.8Q1702.5 126 1706 230.5Q1707.5 272.5 1707.5 308.5Q1707.5 344.5 1706 386.5Q1702.5 490.5 1652.8 536Q1603 581.5 1491 581.5H1448V835.5ZM1448 449.5H1491Q1522.5 449.5 1538.5 435Q1554.5 420.5 1556 394.5Q1557.5 370 1558 339.2Q1558.5 308.5 1558 277.8Q1557.5 247 1556 222.5Q1554.5 196 1538.5 181.8Q1522.5 167.5 1491 167.5H1448ZM1892 843.5Q1825.5 843.5 1794.2 811.2Q1763 779 1756 699.5Q1755.5 690.5 1755.5 677.5Q1755.5 664.5 1756 655.5Q1759.5 614.5 1775.5 585.8Q1791.5 557 1824.2 535.5Q1857 514 1911 494.5Q1938 484.5 1963.2 477.8Q1988.5 471 2016 464.5V387.5Q2016 363.5 2006.2 350.5Q1996.5 337.5 1967 337.5Q1942.5 337.5 1933 348Q1923.5 358.5 1922 382.5Q1921.5 389.5 1921.2 406.2Q1921 423 1921.2 440.2Q1921.5 457.5 1922 466.5H1776Q1775.5 461 1775 438.5Q1774.5 416 1775 399.5Q1777.5 339 1796.5 300.5Q1815.5 262 1857.5 243.8Q1899.5 225.5 1971 225.5Q2045.5 225.5 2087.8 245.8Q2130 266 2147.5 309.8Q2165 353.5 2165 423.5L2164 835.5H2014V770.5H1995Q1977 808.5 1954.5 826Q1932 843.5 1892 843.5ZM1955 736.5Q1974.5 736.5 1990 725.5Q2005.5 714.5 2015 696.5V560.5Q1997 564 1980.2 569.2Q1963.5 574.5 1950 580.5Q1924 592.5 1914.8 612Q1905.5 631.5 1904 655.5Q1903.5 665 1903.5 672.5Q1903.5 680 1904 687.5Q1906.5 711.5 1919.2 724Q1932 736.5 1955 736.5ZM2293 835.5 2212 235.5H2364L2390 536.5L2397 725.5H2433L2437.5 536.5L2465 235.5H2701.5L2727.5 536.5L2732 725.5H2768L2775 536.5L2802.5 235.5H2954.5L2872 835.5H2623L2604.5 601.5L2600.5 345.5H2565L2560.5 601.5L2542 835.5ZM3038.5 319.5 3012.5 177.5V35.5H3135.5V177.5L3109.5 319.5ZM3395.5 845.5Q3299 845.5 3257 804Q3215 762.5 3210.5 667.5Q3210 651 3210.5 629.2Q3211 607.5 3211.5 602.5H3342.5Q3342 628.5 3342 650Q3342 671.5 3342.5 683.5Q3344 710.5 3357.8 722Q3371.5 733.5 3395.5 733.5Q3426.5 733.5 3440.5 722Q3454.5 710.5 3454.5 683.5Q3454.5 671 3454.5 669Q3454.5 667 3454.5 665.2Q3454.5 663.5 3454.5 651.5Q3454.5 636.5 3447.2 625.8Q3440 615 3422.5 610.5L3351.5 590.5Q3306.5 577.5 3274 558Q3241.5 538.5 3224 508.5Q3206.5 478.5 3206.5 434.5Q3206.5 427 3206.5 420Q3206.5 413 3206.5 406.5Q3206.5 309.5 3250.5 267.5Q3294.5 225.5 3402.5 225.5Q3500 225.5 3541 266Q3582 306.5 3586.5 399.5Q3587.5 416 3587 438.5Q3586.5 461 3585.5 466.5H3449.5Q3450 457.5 3450.2 440.2Q3450.5 423 3450.2 406.2Q3450 389.5 3449.5 382.5Q3448 358.5 3437.8 348Q3427.5 337.5 3402.5 337.5Q3375.5 337.5 3364.5 348Q3353.5 358.5 3352.5 382.5Q3352 393.5 3351.8 398.5Q3351.5 403.5 3351.5 421.5Q3351.5 440 3358.5 453Q3365.5 466 3388.5 471.5L3450.5 486.5Q3520.5 503 3556.5 538.8Q3592.5 574.5 3592.5 643.5Q3592.5 650 3592.5 657.2Q3592.5 664.5 3592.5 671.5Q3592.5 764.5 3547 805Q3501.5 845.5 3395.5 845.5ZM3888 835.5V35.5H4038V703.5H4235V835.5ZM4418.5 843.5Q4352 843.5 4320.8 811.2Q4289.5 779 4282.5 699.5Q4282 690.5 4282 677.5Q4282 664.5 4282.5 655.5Q4286 614.5 4302 585.8Q4318 557 4350.8 535.5Q4383.5 514 4437.5 494.5Q4464.5 484.5 4489.8 477.8Q4515 471 4542.5 464.5V387.5Q4542.5 363.5 4532.8 350.5Q4523 337.5 4493.5 337.5Q4469 337.5 4459.5 348Q4450 358.5 4448.5 382.5Q4448 389.5 4447.8 406.2Q4447.5 423 4447.8 440.2Q4448 457.5 4448.5 466.5H4302.5Q4302 461 4301.5 438.5Q4301 416 4301.5 399.5Q4304 339 4323 300.5Q4342 262 4384 243.8Q4426 225.5 4497.5 225.5Q4572 225.5 4614.2 245.8Q4656.5 266 4674 309.8Q4691.5 353.5 4691.5 423.5L4690.5 835.5H4540.5V770.5H4521.5Q4503.5 808.5 4481 826Q4458.5 843.5 4418.5 843.5ZM4481.5 736.5Q4501 736.5 4516.5 725.5Q4532 714.5 4541.5 696.5V560.5Q4523.5 564 4506.8 569.2Q4490 574.5 4476.5 580.5Q4450.5 592.5 4441.2 612Q4432 631.5 4430.5 655.5Q4430 665 4430 672.5Q4430 680 4430.5 687.5Q4433 711.5 4445.8 724Q4458.5 736.5 4481.5 736.5ZM4776.5 835.5V235.5H4926.5V300.5H4952.5Q4973.5 264.5 4996.5 245Q5019.5 225.5 5066.5 225.5Q5129 225.5 5164.2 264.5Q5199.5 303.5 5199.5 394.5V835.5H5049.5V381.5Q5049.5 357.5 5037.2 346Q5025 334.5 5001.5 334.5Q4981.5 334.5 4958.5 346.2Q4935.5 358 4926.5 377.5V835.5ZM5412 845.5Q5350 845.5 5316.2 806.2Q5282.5 767 5278 676.5Q5277 653 5276.5 615.2Q5276 577.5 5276 535.5Q5276 493.5 5276.5 455.8Q5277 418 5278 394.5Q5282.5 303.5 5317.2 264.5Q5352 225.5 5414 225.5Q5461.5 225.5 5484.2 245Q5507 264.5 5528 300.5H5549V35.5H5699V835.5H5549V770.5H5528Q5507 806.5 5483.2 826Q5459.5 845.5 5412 845.5ZM5474 736.5Q5494.5 736.5 5517.2 724.8Q5540 713 5549 693.5V377.5Q5540 358 5517.2 346.2Q5494.5 334.5 5474 334.5Q5451 334.5 5440.2 346Q5429.5 357.5 5428 381.5Q5425.5 425 5424.8 482Q5424 539 5424.8 594.8Q5425.5 650.5 5428 689.5Q5429.5 713.5 5440.2 725Q5451 736.5 5474 736.5Z"/></svg><svg class="t2" viewBox="0 0 2544 1030" aria-hidden="true"><rect class="sh" y="55" width="2544" height="1030" rx="140"/><rect width="2544" height="1030" rx="140"/><path d="M240 865.5V65.5H433Q545 65.5 594.8 110.8Q644.5 156 648 260.5Q649.5 302.5 649.5 338.5Q649.5 374.5 648 416.5Q644.5 520.5 594.8 566Q545 611.5 433 611.5H390V865.5ZM390 479.5H433Q464.5 479.5 480.5 465Q496.5 450.5 498 424.5Q499.5 400 500 369.2Q500.5 338.5 500 307.8Q499.5 277 498 252.5Q496.5 226 480.5 211.8Q464.5 197.5 433 197.5H390ZM834 873.5Q767.5 873.5 736.2 841.2Q705 809 698 729.5Q697.5 720.5 697.5 707.5Q697.5 694.5 698 685.5Q701.5 644.5 717.5 615.8Q733.5 587 766.2 565.5Q799 544 853 524.5Q880 514.5 905.2 507.8Q930.5 501 958 494.5V417.5Q958 393.5 948.2 380.5Q938.5 367.5 909 367.5Q884.5 367.5 875 378Q865.5 388.5 864 412.5Q863.5 419.5 863.2 436.2Q863 453 863.2 470.2Q863.5 487.5 864 496.5H718Q717.5 491 717 468.5Q716.5 446 717 429.5Q719.5 369 738.5 330.5Q757.5 292 799.5 273.8Q841.5 255.5 913 255.5Q987.5 255.5 1029.8 275.8Q1072 296 1089.5 339.8Q1107 383.5 1107 453.5L1106 865.5H956V800.5H937Q919 838.5 896.5 856Q874 873.5 834 873.5ZM897 766.5Q916.5 766.5 932 755.5Q947.5 744.5 957 726.5V590.5Q939 594 922.2 599.2Q905.5 604.5 892 610.5Q866 622.5 856.8 642Q847.5 661.5 846 685.5Q845.5 695 845.5 702.5Q845.5 710 846 717.5Q848.5 741.5 861.2 754Q874 766.5 897 766.5ZM1192 865.5V265.5H1342V340.5H1368Q1372.5 296 1394 278.8Q1415.5 261.5 1449 261.5Q1462 261.5 1474 262.5Q1486 263.5 1492 264.5V378.5H1451Q1393.5 378.5 1370.5 396Q1347.5 413.5 1342 443.5V865.5ZM1794 875.5Q1679.5 875.5 1629.2 834Q1579 792.5 1579 697.5V378.5H1522V265.5H1580V95.5H1731V265.5H1832V378.5H1729V714.5Q1729 741.5 1741.8 753Q1754.5 764.5 1794 764.5Q1805.5 764.5 1816.8 764Q1828 763.5 1842 763.5V870.5Q1831.5 873.5 1819.5 874.5Q1807.5 875.5 1794 875.5ZM1964 1076.5Q1947 1076.5 1926.5 1074.5Q1906 1072.5 1888 1069.5V958.5Q1901.5 959 1925.8 959.8Q1950 960.5 1964 960.5Q2004 960.5 2019.8 949Q2035.5 937.5 2039 910.5L2045 865.5H1972.5L1862 265.5H2014L2046.5 536.5L2069 755.5H2103.5L2111 536.5L2135 265.5H2287L2189 898.5Q2179.5 961.5 2155.8 1000.8Q2132 1040 2086.2 1058.2Q2040.5 1076.5 1964 1076.5Z"/></svg></h1>
+      <p class="tag">Build the course together. Then try to survive it.</p>
+      <div class="acts">
+        <button class="btn big" data-act="play">Play</button>
+        <button class="btn big paper" data-act="join" id="joinBtn" hidden>Join a room</button>
+      </div>
+      <p class="tiny" id="tiny">1 to 8 players, alone with bots or together on one screen.</p>
+    </div>
+  </section>
+
+  <section class="sec how" id="how">
+    <h2>How a round goes</h2>
+    <ol class="steps">
+      <li><img src="img/how/grab.webp" width="1200" height="680" loading="lazy" alt="Things to choose from in a wooden supply crate, and coloured paws reaching for them"><h3>Grab something</h3><p>A supply crate lands. Everybody takes one thing out of it: a plank, a saw, a bush that bites. If it got too hard, there is a bomb in it.</p></li>
+      <li><img src="img/how/put.webp" width="1200" height="680" loading="lazy" alt="Three players building next to a tank: a plank, a saw and a fire vent"><h3>Put it somewhere</h3><p>Help yourself across, or ruin the way for the others. You have to run it too.</p></li>
+      <li><img src="img/how/run.webp" width="1200" height="680" loading="lazy" alt="Four creatures running and jumping across a broken ship past a swinging club and a fire vent"><h3>Run for the flag</h3><p>Jump, climb the walls and mind the traps. Land on a sentry gun or a fire vent and it jams for a moment.</p></li>
+      <li><img src="img/how/score.webp" width="1200" height="680" loading="lazy" alt="Four creatures on their lanes, racing for the most points"><h3>Get your points</h3><p>If everybody makes it, it was too easy and nobody scores. If nobody makes it, same thing.</p></li>
+    </ol>
+  </section>
+
+  <section class="sec who" id="creatures">
+    <h2>Pick your creature</h2>
+    <p class="lead">They all run, jump and climb the same. Take the one you like best.</p>
+    <div class="cards" id="whoCards"></div>
+  </section>
+
+  <section class="sec where" id="places">
+    <h2>Six places to fight over</h2>
+    <p class="lead">One for every area of Grimtide Island, and each of them has its own way to get you.</p>
+    <div class="cards wide" id="placeCards"></div>
+  </section>
+
+  <section class="sec play" id="controls">
+    <h2>Playing together</h2>
+    <div class="ways">
+      <div><h3>One screen</h3><p>Plug in controllers and press A to join. Two people can share a keyboard, and everybody gets their own part of the screen.</p></div>
+      <div id="wayRoom" hidden><h3>Every device its own screen</h3><p>Friends play along from anywhere. Open a room and send them the link, or let them tap Join a room and type the code.</p></div>
+    </div>
+    <div class="tablewrap"><table class="keys">
+      <thead><tr><th></th><th>Phone</th><th>Keyboard</th><th>Two on one keyboard</th><th>Controller</th></tr></thead>
+      <tbody>
+        <tr><th>Move</th><td>Left thumb</td><td>Arrow keys or A D</td><td>A D, and arrow keys</td><td>Stick or D-pad</td></tr>
+        <tr><th>Jump, grab, place</th><td>Jump button, or tap</td><td>Space or Up</td><td>Space, and Enter</td><td>A</td></tr>
+        <tr><th>Turn an item</th><td>Turn button</td><td>F or Shift</td><td>F, and /</td><td>X or B</td></tr>
+        <tr><th>On a wall</th><td colspan="4">Tap jump to climb up, hold it to leap off</td></tr>
+        <tr><th>See the whole map</th><td>Map button</td><td>M</td><td></td><td>Y</td></tr>
+        <tr><th>Give up a run</th><td colspan="4">Stand still and hold down, or use the pause menu</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="sec about" id="about">
+    <h2>About No Paw's Land Party</h2>
+    <p>This is a small free game next to the real one. <a href="https://github.com/TtGamer15/no-paws-land">No Paw's Land</a> is a VR war game with foxes that is still being made. The creatures, the places and the bad ideas in here all come from its island, Grimtide. You can meet the rest of them on the <a href="https://ttgamer15.github.io/nopawsland/grimtide/">Grimtide map</a>.</p>
+    <p>Your name, your creature and your settings are only saved on this device.</p>
+    <details class="cred"><summary>Credits</summary><p>Creatures, places and ideas: Tt and Siguy. Drawings, music and code were made for this game with the help of AI.</p><p>Some of the sound effects are from Kenney's starter kits (kenney.nl, CC0). The instruments in the music are single notes of FluidR3 GM by Frank Wen, from midi-js-soundfonts by Benjamin Gleitzman (Creative Commons Attribution 3.0), mixed into new music. The voice in the dark was made with eSpeak NG. Fonts: Big Shoulders Display by Patric King and Atkinson Hyperlegible by the Braille Institute, both under the SIL Open Font License.</p><p>When you play in a room, the nicknames you type and what happens in the match go through free public message servers. Nothing is saved there, and there are no accounts, ads or trackers.</p></details>
+    <p class="foot">&copy; 2026 Tt and Siguy. No Paw's Land.</p>
+  </section>
+</div>
+
+<!-- ============ who is playing ============ -->
+<div id="lobby" class="screen" hidden>
+  <div id="lobBg" aria-hidden="true"></div><i id="peek" aria-hidden="true"></i>
+  <div id="ph"><div class="ph-top"><button class="back" data-act="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button><div class="tabs" id="tabs" role="tablist"></div><button class="btn big ph-go" data-act="start">Start</button><p id="phWait" hidden>The other screen starts the match</p></div><div class="ph-in" id="phIn" role="tabpanel"></div></div>
+  <div class="lob">
+    <div class="lob-head"><button class="back" data-act="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button><h2 id="lobTitle">Who is playing?</h2><p id="lobHint"></p></div>
+    <div class="slots" id="slots"></div>
+    <aside class="side">
+      <div class="room" id="room"></div>
+      <h3>Place</h3><div class="lvls" id="lvls" role="radiogroup" aria-label="Place"></div>
+      <h3>Points to win</h3><div class="seg" id="goals" role="radiogroup" aria-label="Points to win"><button data-g="10">10, quick</button><button data-g="20">20</button><button data-g="35">35, long</button></div>
+      <button class="btn big go" data-act="start">Start</button>
+      <p class="wait" id="waitTxt" hidden></p>
+    </aside>
+  </div>
+</div>
+
+<!-- ============ the game ============ -->
+<div id="game" class="screen" hidden>
+  <canvas id="cv"></canvas>
+  <button class="round" id="pauseBtn" data-act="pause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
+  <button class="round" id="mapBtn" data-act="map" aria-label="Show the whole map" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 6.5l5.5-2.2 6 2.2 5.5-2.2v13.2L15 19.7l-6-2.2-5.5 2.2zM9 4.5v13M15 6.7v13"/></svg></button>
+  <div id="pad" hidden>
+    <div class="mv"><i class="tl"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></i><i class="tr"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></i></div>
+    <button class="tj" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M12 19V6M6 11l6-6 6 6"/></svg></button>
+  </div>
+  <div id="placeBtns" hidden><button class="btn big paper" id="turnBtn">Turn</button><button class="btn big" id="putBtn">Place</button></div>
+  <div id="endPanel" hidden><h2 id="endTitle"></h2><div class="acts"><button class="btn big" data-act="again">Play again</button><button class="btn big paper" data-act="tolobby">Change something</button></div></div>
+</div>
+
+<dialog id="pause"><div class="in"><h2>Paused</h2><div class="menu"><button class="btn big" data-act="resume">Keep playing</button><button class="btn quiet" data-act="giveup" id="giveupBtn">Give up this run</button><button class="btn quiet" data-act="side" id="sideBtn" hidden>Play sideways</button><button class="btn quiet" data-act="full" id="fullBtn">Full screen</button><label class="sl">Sounds <input type="range" id="volS" min="0" max="1" step=".05"></label><label class="sl">Music <input type="range" id="volM" min="0" max="1" step=".05"></label><button class="btn quiet" data-act="quit">Leave the match</button></div></div></dialog>
+<dialog id="joinDlg"><form class="in" method="dialog"><h2>Join a room</h2><p id="roomHint"></p><div id="roomList" hidden></div><input id="codeIn" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code" placeholder="ABCD"><p class="err" id="joinErr" role="status"></p><div class="acts"><button class="btn big" id="joinGo" type="button">Join</button><button class="btn quiet" value="no" id="joinNo">Never mind</button></div></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="load" class="screen"><p>Loading</p><div class="lb"><i></i></div></div>
+<noscript><p style="padding:20px">This game needs JavaScript.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

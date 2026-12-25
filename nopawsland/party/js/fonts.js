@@ -1,0 +1,3 @@
+// The page's own fonts, fetched like the pictures and the sounds. Some apps do not load a font that is only named in the styles, and then every word gets wider.
+const LIST = [['Big Shoulders Display', 700, 'shoulders-700'], ['Big Shoulders Display', 800, 'shoulders-800'], ['Big Shoulders Display', 900, 'shoulders-900'], ['Atkinson Hyperlegible', 400, 'atkinson-400'], ['Atkinson Hyperlegible', 700, 'atkinson-700']];
+export const loadFonts = () => Promise.all(LIST.map(async ([name, w, file]) => { try { const a = await (await fetch(`fonts/${file}.woff2`)).arrayBuffer(), f = new FontFace(name, a, { weight: String(w) }); await f.load(); document.fonts.add(f); return true; } catch (e) { return false; } }));

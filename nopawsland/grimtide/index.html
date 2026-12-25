@@ -41,6 +41,19 @@ a{color:inherit}
 .quizcard small{display:block;color:var(--muted);font-size:14px;line-height:1.35;margin-top:3px}
 .quizcard span{flex:1}
 .quizcard svg{width:22px;height:22px;flex:none}
+/* the party game: the same creatures, but racing each other */
+.partycard{display:block;margin:16px 0 0;border-radius:12px;overflow:hidden;background:var(--night3);text-decoration:none}
+.partycard img{display:block;width:100%;height:auto;aspect-ratio:960/403;object-fit:cover}
+.partycard>span{display:flex;align-items:center;gap:14px;padding:13px 16px 15px}
+.partycard b{display:block;font:900 25px/1.05 var(--display)}
+.partycard small{display:block;color:var(--muted);font-size:14px;line-height:1.35;margin-top:3px}
+.partycard span span{flex:1}
+.partycard em{font:800 19px/1 var(--display);background:var(--pink);color:#fff;border-radius:999px;padding:10px 17px 11px;flex:none}
+.found{display:flex;align-items:center;gap:14px;margin:18px 0 0;padding:14px 16px;border-radius:12px;background:var(--robots);color:#17181d;text-decoration:none}
+.found b{display:block;font:900 22px/1.1 var(--display)}
+.found small{display:block;font-size:14px;line-height:1.35;margin-top:3px}
+.found span{flex:1}
+.found svg{width:22px;height:22px;flex:none}
 
 /* map + pane */
 .stage{display:grid;grid-template-columns:1fr var(--pane);height:calc(100dvh - 64px)}
@@ -187,7 +200,7 @@ dialog[open]{animation:pop .22s ease-out}
   .band,.shot,.shotph{margin-left:-16px;margin-right:-16px;width:calc(100% + 32px)}
   .pane h2{font-size:40px}
 }
-@media (max-width:480px){#trailer span{display:none} .bar .btn{padding:8px 12px}}
+@media (max-width:480px){#trailer span,#toParty span{display:none} .bar h1{font-size:20px} .bar .btn{padding:8px 12px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -198,6 +211,7 @@ dialog[open]{animation:pop .22s ease-out}
     <h1>Grimtide Island</h1>
     <p>The island from Stories from Grimtide</p>
   </div>
+  <a class="btn quiet" id="toParty" href="../party/">Party<span>&nbsp;game</span></a>
   <a class="btn quiet" href="quiz.html">Quiz</a>
   <a class="btn" id="trailer" aria-label="Trailer" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Trailer</span></a>
 </header>
@@ -375,6 +389,7 @@ dialog[open]{animation:pop .22s ease-out}
     <p class="lead">${esc(D.island.intro)}</p>
     <p class="lead">${tally()}</p>
     <p class="soft">Tap an area on the map, or pick one below.</p>
+    <a class="partycard" href="../party/"><img src="img/party.webp" alt="Creatures racing over a broken ship full of traps" width="960" height="403"><span><span><b>No Paw's Land Party</b><small>Build a silly obstacle course, then race your friends through it.</small></span><em>Play</em></span></a>
     <a class="quizcard" href="quiz.html"><span><b>Take the creature quiz</b><small>You get a name, you match the details.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
     <h3>Areas</h3>
     <ul class="areas">${D.areas.map((a) => `<li><button data-area="${a.id}"><i style="background:var(--${a.id})"></i><span><b>${esc(a.name)}</b><small>${esc(countLine(a))}</small></span></button></li>`).join('')}
@@ -423,8 +438,11 @@ dialog[open]{animation:pop .22s ease-out}
         <h4>Every version</h4>
         <p class="soft">The robot on the wall shows what each version had. Red is what was new.</p>
         <ol class="wire">${r.versions.map(versionRow(r)).join('')}</ol>
+        ${r.id === 'arachey' ? `<a class="found" href="../party/"><span><b>You found the ${esc(r.name)}!</b><small>Now you can play as it in No Paw's Land Party.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>` : ''}
       </section>`;
-  const robotsPane = () => `
+  /** whoever got here has found the robots, and the party game (same site) lets them play as one */
+  const unlock = () => { try { localStorage.setItem('npl.found.arachey', '1'); } catch (e) { /* private window */ } return ''; };
+  const robotsPane = () => unlock() + `
       <button class="back" data-area="">${icon.back}Whole island</button>
       <h2 class="odd">${esc(D.robots.name)}</h2>
       <p class="where">${esc(D.robots.where)}</p>
