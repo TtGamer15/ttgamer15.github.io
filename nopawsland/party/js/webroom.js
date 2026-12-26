@@ -50,14 +50,14 @@ function connect(url, { id, will, hear, gone, wait = 9000 }) {
 
 // ------------------------------------------------------------------ a room
 /** host: is there on every server, so everybody finds it. guest: listens on every server and stays with the first host it hears */
-function open(code, host) {
+function open(code, host, direct = true) {
   const me = rid(), base = TOPIC + veil('npl party ' + code) + '/', to = base + (host ? 'h/' : 'g/') + me, from = base + (host ? 'g/' : 'h/'), C = new Map(), P = new Map(), D = new Map(), peerH = new Set(), connH = new Set(), errH = new Set();
   let mine = Object.freeze({}), ver = 1, said = '', saidV = 0, list = [], dead = false, up = false, boss = '', due = 0, told = false, lastTick = Date.now(), sigs = 0; const seen = new Set(), mk = lines ? keys().catch(() => null) : null;
   const make = () => { list = Object.freeze([{ peer: me, by: null, isMe: true, sameTab: true, kind: 'viewer', guest: false, presence: mine, updatedAt: Date.now() }, ...[...P].map(([peer, q]) => ({ peer, by: null, isMe: false, sameTab: false, kind: 'viewer', guest: false, presence: q.d, updatedAt: q.t }))]); };
   const tell = () => { if (dead) return; make(); for (const f of peerH) f({ peers: list, joined: [], left: [], updated: [] }); };
   const state = () => { const now = [...C.values()].some((c) => c.api && c.api.open); if (now !== up) { up = now; for (const f of connH) f(up); } };
   // -- sending. Every version of my object has a number, and only a newer one counts, whichever way it came
-  const words = () => { if (saidV !== ver) { const { c, npl, ...d } = mine; said = ver + '|' + JSON.stringify(d); saidV = ver; } return said; };
+  const words = () => { if (saidV !== ver) { const { c, npl, ...d } = mine; if (!direct) d.so = 1; said = ver + '|' + JSON.stringify(d); saidV = ver; } return said; };
   const near = (id, t = Date.now()) => { const L = D.get(id); return !!L && L.up && t - L.got < QUIET; };
   const flush = (all) => {
     if (dead) return; clearTimeout(due); due = 0; const t = Date.now(); let next = 1e9; const wait = (w) => { if (w < next) next = w; };
@@ -70,7 +70,7 @@ function open(code, host) {
   const out = (id) => { if (!P.delete(id)) return; hang(id); D.delete(id); if (boss === id) boss = ''; tell(); };
   const take = (id, s, url) => {
     if (dead || s.length > BIG + 12) return; const t = Date.now(), q = P.get(id); if (s === 'bye') { out(id); return; } const k = s.indexOf('|'), n = +s.slice(0, k); if (k < 1 || !(n > 0) || (!host && boss && boss !== id)) return; if (q) { q.t = t; if (url) q.on.set(url, t); if (n <= q.n) return; }
-    let d; try { d = JSON.parse(s.slice(k + 1)); } catch (e) { return; } if (!d || typeof d !== 'object' || (!q && host && P.size > 11)) return; d.c = code; if (!host) boss = id; if (q) { q.d = Object.freeze(d); q.n = n; } else { P.set(id, { d: Object.freeze(d), t, n, on: new Map(url ? [[url, t]] : []) }); flush(true); if (!host) call(id); } tell(); if (document.hidden) beat();          // in the background the clocks of a page hardly run, but news still arrives
+    let d; try { d = JSON.parse(s.slice(k + 1)); } catch (e) { return; } if (!d || typeof d !== 'object' || (!q && host && P.size > 11)) return; const so = !!d.so; delete d.so; d.c = code; if (!host) boss = id; if (q) { q.d = Object.freeze(d); q.n = n; } else { P.set(id, { d: Object.freeze(d), t, n, so, on: new Map(url ? [[url, t]] : []) }); flush(true); if (!host) call(id); } if (q && q.so !== so) { q.so = so; if (so) cutLine(id); else if (!host) call(id); } tell(); if (document.hidden) beat();          // in the background the clocks of a page hardly run, but news still arrives
   };
   const hear = (api, topic, text) => {
     if (dead || !topic.startsWith(base)) return; const [kind, id, by] = topic.slice(base.length).split('/'); if (!id || id.length > 24) return; if (kind === 's') { if (id === me && by && by !== me && by.length < 25) signal(by, text); return; } if (id === me) return;
@@ -79,8 +79,9 @@ function open(code, host) {
   // -- a direct line. The guest asks, the host offers, the guest answers. If it does not work out, it is tried a few more times, and the servers do the job meanwhile
   const hang = (id) => { const L = D.get(id); if (!L) return; L.up = false; L.off = true; clearTimeout(L.timer); clearTimeout(L.t2); try { if (L.dc) L.dc.close(); if (L.pc) L.pc.close(); } catch (e) { /* is closed */ } };
   const tellOne = async (id, L, o) => { const k = await mk; if (!k || dead || L.off) return; const m = { i: ++sigs, a: L.a, pub: k.pub }; if (o) { L.key = L.key || (await shared(k, L.pub)); m.x = await shut(L.key, o); } const s = JSON.stringify(m); for (const c of C.values()) if (c.api && c.api.open) c.api.publish(base + 's/' + id + '/' + me, s); };
+  const cutLine = (id) => { hang(id); D.delete(id); };          // 'so' (servers only): one of the two does not want to give out an address, then neither side makes a line
   const call = (id, n = 0) => {
-    if (!lines || dead || host || !P.has(id)) return; hang(id); const L = { a: rid(), n, said: 0, got: 0, ver: 0, ice: [], job: Promise.resolve() }; D.set(id, L); tellOne(id, L).catch(() => {});
+    if (!lines || !direct || dead || host || !P.has(id) || P.get(id).so) return; hang(id); const L = { a: rid(), n, said: 0, got: 0, ver: 0, ice: [], job: Promise.resolve() }; D.set(id, L); tellOne(id, L).catch(() => {});
     L.timer = setTimeout(() => { if (L.up || L.off || dead) return; if (n < 5) call(id, n + 1); }, 6000 + 3000 * n);
   };
   const dial2 = (id, L) => {
@@ -93,7 +94,7 @@ function open(code, host) {
     dc.onopen = () => { if (L.off) return; L.up = true; L.since = Date.now(); clearTimeout(L.timer); L.say(words(), L.since); }; const got = (e) => { if (L.off || typeof e.data !== 'string') return; L.got = Date.now(); take(id, e.data); }; dc.onmessage = air ? (e) => { if (Math.random() * 100 >= air[2]) setTimeout(got, air[0] + Math.random() * air[1], e); } : got; dc.onclose = () => lost(id, L); if (dc.readyState === 'open') dc.onopen();
   };
   const signal = (id, text) => {
-    if (!lines || text.length > 9000 || !P.has(id)) return; let m; try { m = JSON.parse(text); } catch (e) { return; } if (!m || typeof m.a !== 'string' || typeof m.pub !== 'string') return; const tag = id + ':' + m.i; if (seen.has(tag)) return; seen.add(tag); if (seen.size > 400) seen.clear();
+    if (!lines || !direct || text.length > 9000 || !P.has(id) || P.get(id).so) return; let m; try { m = JSON.parse(text); } catch (e) { return; } if (!m || typeof m.a !== 'string' || typeof m.pub !== 'string') return; const tag = id + ':' + m.i; if (seen.has(tag)) return; seen.add(tag); if (seen.size > 400) seen.clear();
     let L = D.get(id); if (host && !m.x) { if (L && L.a === m.a) return; hang(id); L = { a: m.a, n: 0, said: 0, got: 0, ver: 0, ice: [], job: Promise.resolve(), pub: m.pub }; D.set(id, L); L.timer = setTimeout(() => { if (!L.up && D.get(id) === L) { hang(id); D.delete(id); } }, 20000); } if (!L || L.a !== m.a) return; if (!L.pub) L.pub = m.pub;
     L.job = L.job.then(async () => {
       if (L.off) return; const k = await mk; if (!k) return; L.key = L.key || (await shared(k, L.pub));
@@ -117,6 +118,8 @@ function open(code, host) {
   const bye = () => { for (const L of D.values()) if (L.up) try { L.dc.send('bye'); } catch (e) { /* closing */ } for (const c of C.values()) if (c.api && c.api.open) c.api.publish(base + 'x/' + me, 'bye'); }; addEventListener('pagehide', bye); make();
   return {
     web: true, me, peers: () => list, connected: () => up, /** everybody is on a direct line */ near: (id) => (id ? near(id) : P.size > 0 && [...P.keys()].every((q) => near(q))),
+    /** direct lines on or off, also while the room is open */
+    direct(on) { if (dead || on === direct) return; direct = on; ver++; if (!on) for (const id of [...D.keys()]) cutLine(id); flush(true); if (on && !host) for (const id of P.keys()) call(id); },
     async presence(p) { const d = { ...mine }; for (const k in p) if (p[k] === null) delete d[k]; else d[k] = p[k]; mine = Object.freeze(d); ver++; make(); flush(); },
     onPeers(f, err) { peerH.add(f); if (err) errH.add(err); setTimeout(() => { if (!dead) f({ peers: list, joined: list, left: [], updated: [] }); }, 0); return () => { peerH.delete(f); errH.delete(err); }; },
     onConnection(f) { connH.add(f); setTimeout(() => { if (!dead) f(up); }, 0); return () => connH.delete(f); },

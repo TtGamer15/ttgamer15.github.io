@@ -1,18 +1,18 @@
 // Puts everything together: the page, the lobby, the match on the screen.
-import { loadArt, CREATURES, MOBS, INFO, drawCreature, drawFace } from './art.js?v=ac7b2159';
-import { loadPieces } from './gfx.js?v=ac7b2159';
-import { loadStage, stageReady } from './stage.js?v=ac7b2159';
-import { LEVELS, levelById } from './levels.js?v=ac7b2159';
-import { Game, BOX } from './game.js?v=ac7b2159';
-import { View, pcol } from './render.js?v=ac7b2159';
-import { Input, touchPad, SRC, turn, local, padsWork } from './input.js?v=ac7b2159';
-import { ITEMS } from './items.js?v=ac7b2159';
-import { Demo } from './demo.js?v=ac7b2159';
-import { DT } from './sim.js?v=ac7b2159';
-import { Sound, soundFor } from './audio.js?v=ac7b2159';
-import { Host, Guest, newCode, getRoom, watchRooms, TOK } from './net.js?v=ac7b2159';
-import { seen, onSeen, look } from './seen.js?v=ac7b2159';
-import { loadFonts } from './fonts.js?v=ac7b2159';
+import { loadArt, CREATURES, MOBS, INFO, drawCreature, drawFace } from './art.js?v=29a5ae85';
+import { loadPieces } from './gfx.js?v=29a5ae85';
+import { loadStage, stageReady } from './stage.js?v=29a5ae85';
+import { LEVELS, levelById } from './levels.js?v=29a5ae85';
+import { Game, BOX } from './game.js?v=29a5ae85';
+import { View, pcol } from './render.js?v=29a5ae85';
+import { Input, touchPad, SRC, turn, local, padsWork } from './input.js?v=29a5ae85';
+import { ITEMS } from './items.js?v=29a5ae85';
+import { Demo } from './demo.js?v=29a5ae85';
+import { DT } from './sim.js?v=29a5ae85';
+import { Sound, soundFor } from './audio.js?v=29a5ae85';
+import { Host, Guest, newCode, getRoom, watchRooms, TOK } from './net.js?v=29a5ae85';
+import { seen, onSeen, look } from './seen.js?v=29a5ae85';
+import { loadFonts } from './fonts.js?v=29a5ae85';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const store = { get(k, d) { try { const v = localStorage.getItem('npl-party.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('npl-party.' + k, JSON.stringify(v)); } catch (e) { /* private window */ } } };
@@ -40,7 +40,7 @@ const ACT = {
   play() { openLobby(); }, join() { openJoin(); }, home() { leaveRoom(); show('home'); },
   start() { if (App.guest) return; startMatch(); }, pause() { pause(true); }, resume() { pause(false); }, again() { if (App.guest) return toast('The other screen starts the next match'); startMatch(); }, tolobby() { backToLobby(); },
   quit() { pause(false); if (App.guest) { leaveRoom(); show('home'); } else backToLobby(); }, full() { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else if (d.documentElement.requestFullscreen) d.documentElement.requestFullscreen().catch(() => {}); else toast('Your browser has no full screen here'); }, giveup() { App.surrender = 2; pause(false); }, map() { const q = App.view && App.view.panes[0]; if (q) q.map = !q.map; }, side() { store.set('side', !turn.on); pause(false); turnIt(); if (turn.on) toast('Turn your phone sideways'); setTimeout(() => App.view && App.view.resize(), 60); },
-  room() { openRoom(); }, link() { sendLink(); }, shut() { leaveRoom(); lobby(); }, second() { request({ k: 'add', src: 'k2' }); const k = App.slots.find((s) => s.src === 'k' && isMine(s)); if (k) request({ k: 'src', id: k.id, src: 'k1' }); },
+  room() { openRoom(); }, direct() { setDirect(!directOn()); }, link() { sendLink(); }, shut() { leaveRoom(); lobby(); }, second() { request({ k: 'add', src: 'k2' }); const k = App.slots.find((s) => s.src === 'k' && isMine(s)); if (k) request({ k: 'src', id: k.id, src: 'k1' }); },
 };
 
 // ------------------------------------------------------------------ the page
@@ -142,15 +142,19 @@ function howText() {
 setInterval(() => { const s = howText(); for (const e of $$('[data-how]')) if (e.textContent !== s) e.textContent = s; }, 1000);
 function roomText() {
   if (App.noRoom && !App.net) return `<b>${NOROOM[App.noRoom][0]}</b><p>${NOROOM[App.noRoom][1]}</p>`;
-  const n = App.net, web = !!(App.rooms && App.rooms.web); if (App.guest) return `<b>Room ${n.code}</b><p data-how>${howText()}</p>`;
-  if (!n) return `<b>Other phones and computers</b><p>${web ? 'Friends play along on their own screen, wherever they are. Open a room and send them the link or the code.' : 'Friends play along on their own screen. Invite them by email first (with Share): a public link alone can\u2019t connect players.'}</p><button class="btn quiet" data-act="room">Open a room</button>`;
+  const n = App.net, web = !!(App.rooms && App.rooms.web); if (App.guest) return `<b>Room ${n.code}</b><p data-how>${howText()}</p>${directRow(true)}`;
+  if (!n) return `<b>Other phones and computers</b><p>${web ? 'Friends play along on their own screen, wherever they are. Open a room and send them the link or the code.' : 'Friends play along on their own screen. Invite them by email first (with Share): a public link alone can\u2019t connect players.'}</p>${directRow()}<button class="btn quiet" data-act="room">Open a room</button>`;
   const k = App.slots.filter((s) => s.kind === 'net').length; if (n.state === 'bad') return '<b>No room right now</b><p>The connection did not work. Try again in a moment.</p><button class="btn quiet" data-act="room">Try again</button>';
-  return `<b>${n.state === 'ok' ? 'Room is open' : 'Connecting'}</b><span class="code">${n.code}</span><p>${k ? `${k} ${k === 1 ? 'player is' : 'players are'} in on another device.` : web ? 'Send your friends the link. Or they open this page, tap Join a room and type the code.' : 'Open this page on the other device and choose Join a room. A friend needs your email invite for that.'}</p><p data-how>${howText()}</p><div class="two">${web ? '<button class="btn" data-act="link">Send the link</button>' : ''}<button class="btn quiet" data-act="shut">Close the room</button></div>`;
+  return `<b>${n.state === 'ok' ? 'Room is open' : 'Connecting'}</b><span class="code">${n.code}</span><p>${k ? `${k} ${k === 1 ? 'player is' : 'players are'} in on another device.` : web ? 'Send your friends the link. Or they open this page, tap Join a room and type the code.' : 'Open this page on the other device and choose Join a room. A friend needs your email invite for that.'}</p><p data-how>${howText()}</p><div class="two">${web ? '<button class="btn" data-act="link">Send the link</button>' : ''}<button class="btn quiet" data-act="shut">Close the room</button></div>${directRow()}`;
 }
 function room() { if (small()) { if (App.screen === 'lobby') phone(); return; } const r = $('#room'); r.hidden = !App.rooms && !App.net && !App.noRoom; if (!r.hidden) r.innerHTML = roomText(); }
 /** the name other devices see for this room */
 const sign = () => { if (App.net && !App.guest) { const m = App.slots.find((s) => s.kind === 'me'); App.net.sign(m ? m.name || INFO[m.c].name : '', App.slots.filter((s) => s.kind !== 'bot').length); } };
-const roomFor = (code, host) => (App.rooms.open ? App.rooms.open(code, host) : App.rooms);
+const roomFor = (code, host) => (App.rooms.open ? App.rooms.open(code, host, directOn()) : App.rooms);
+/** a direct connection is quicker, but the devices get to know each other's internet address. It is on unless somebody turns it off */
+const directOn = () => store.get('direct', true) !== false;
+function directRow(join) { if (!(App.rooms && App.rooms.web)) return ''; const on = directOn(); return `<button type="button" class="sw" role="switch" aria-checked="${on}" data-act="direct"><i></i><span>Direct connection</span></button><p class="tiny">${!on ? 'Everything goes through a server. A bit slower, but nobody in the room gets your internet address.' : join ? 'Faster, but whoever opened the room could look up your internet address (IP). Only join people you know, or turn it off.' : 'Faster, but the others in your room could look up your internet address (IP). Only share the code with people you know, or turn it off.'}</p>`; }
+function setDirect(on) { store.set('direct', on); const n = App.net, r = n && (n.room || n.main); if (r && r.direct) r.direct(on); room(); $('#joinDirect').innerHTML = directRow(true); const f = [...$$('[data-act=direct]')].find((b) => b.offsetParent); if (f) f.focus({ preventScroll: true }); }
 /** this device always opens its room with the same four letters, so friends can keep them */
 const myCode = () => { let c = store.get('code', ''); if (!/^[A-Z]{4}$/.test(c) || (App.open || []).some((q) => q.code === c)) { c = newCode(); store.set('code', c); } return c; };
 function openRoom() {
@@ -179,7 +183,7 @@ function leaveRoom() { if (App.net) { App.net.close(); if (!App.guest) store.set
 const dlg = $('#joinDlg'); function openJoin(code) { $('#joinErr').textContent = ''; $('#codeIn').value = code || ''; $('#joinGo').disabled = false; openRooms(); if (!dlg.open) dlg.showModal(); if (!code && (!App.open || !App.open.length)) $('#codeIn').focus(); }
 dlg.addEventListener('close', () => { if (App.guest && App.net && !App.net.up) leaveRoom(); });
 /** rooms that are open right now (only known inside Claude): one tap is enough */
-function openRooms() { const no = App.noRoom && !App.rooms ? NOROOM[App.noRoom] : null; $('#joinDlg h2').textContent = no ? no[0] : 'Join a room'; $('#codeIn').hidden = $('#joinGo').hidden = $('#joinErr').hidden = !!no; $('#joinNo').textContent = no ? 'Okay' : 'Never mind'; if (no) { $('#roomList').hidden = true; $('#roomHint').innerHTML = no[1]; return; }
+function openRooms() { const no = App.noRoom && !App.rooms ? NOROOM[App.noRoom] : null; $('#joinDirect').innerHTML = no ? '' : directRow(true); $('#joinDlg h2').textContent = no ? no[0] : 'Join a room'; $('#codeIn').hidden = $('#joinGo').hidden = $('#joinErr').hidden = !!no; $('#joinNo').textContent = no ? 'Okay' : 'Never mind'; if (no) { $('#roomList').hidden = true; $('#roomHint').innerHTML = no[1]; return; }
   const b = $('#roomList'), l = App.open || []; b.innerHTML = l.map((q) => `<button type="button" class="btn paper" data-code="${q.code}">${esc(q.name || 'Somebody')}'s room<i>${q.code}</i></button>`).join(''); b.hidden = !l.length; $('#roomHint').textContent = App.rooms && App.rooms.web ? 'Type the four letters from the other screen.' : l.length ? 'Tap a room, or type its four letters.' : 'Open a room on the other device first. It shows up here by itself, or type its four letters.'; $('#joinBtn').textContent = l.length === 1 ? `Join ${l[0].name || 'the'}${l[0].name ? "'s" : ''} room` : 'Join a room'; }
 $('#roomList').addEventListener('click', (e) => { const b = e.target.closest('[data-code]'); if (b) joinRoom(b.dataset.code); });
 /** the other device may still be asleep or on its way: whoever typed a code waits until the room is there */
