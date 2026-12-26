@@ -1,5 +1,5 @@
 // The creatures: pictures made from their real models, seen exactly from the side. Feet at (0, 0), facing right, 1 unit = one cell.
-import { SPR } from './sprites.js?v=6058e4e3';
+import { SPR } from './sprites.js?v=458df77b';
 
 export const CREATURES = ['glama', 'norkleian', 'hakopper', 'crabbit', 'dodillo', 'crassus', 'scrumbling', 'arachey'];
 export const INFO = {

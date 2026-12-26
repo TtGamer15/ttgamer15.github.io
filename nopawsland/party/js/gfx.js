@@ -1,6 +1,6 @@
 // Painted pieces and soft light. All pieces are in one picture, pieces.js says where.
-import { PPC, PIECE } from './pieces.js?v=6058e4e3';
-import { lite, dark, mix } from './draw.js?v=6058e4e3';
+import { PPC, PIECE } from './pieces.js?v=458df77b';
+import { lite, dark, mix } from './draw.js?v=458df77b';
 const TAU = Math.PI * 2; let sheet = null, cur = null; const tints = new Map(), softs = new Map(), glows = new Map();
 const get = (src, f) => new Promise((ok) => { const m = new Image(); m.onload = () => { f(m); ok(); }; m.onerror = () => ok(); m.src = src; });
 export const box = { im: null, tall: null, m: 1.3 };                          // the supply crate, and how far its picture reaches beyond its inside

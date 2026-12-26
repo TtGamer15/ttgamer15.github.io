@@ -1,18 +1,18 @@
 // Puts everything together: the page, the lobby, the match on the screen.
-import { loadArt, CREATURES, MOBS, INFO, drawCreature, drawFace } from './art.js?v=6058e4e3';
-import { loadPieces } from './gfx.js?v=6058e4e3';
-import { loadStage, stageReady } from './stage.js?v=6058e4e3';
-import { LEVELS, levelById } from './levels.js?v=6058e4e3';
-import { Game, BOX } from './game.js?v=6058e4e3';
-import { View, pcol } from './render.js?v=6058e4e3';
-import { Input, touchPad, SRC, turn, local, padsWork } from './input.js?v=6058e4e3';
-import { ITEMS } from './items.js?v=6058e4e3';
-import { Demo } from './demo.js?v=6058e4e3';
-import { DT } from './sim.js?v=6058e4e3';
-import { Sound, soundFor } from './audio.js?v=6058e4e3';
-import { Host, Guest, newCode, getRoom, watchRooms, TOK } from './net.js?v=6058e4e3';
-import { seen, onSeen, look } from './seen.js?v=6058e4e3';
-import { loadFonts } from './fonts.js?v=6058e4e3';
+import { loadArt, CREATURES, MOBS, INFO, drawCreature, drawFace } from './art.js?v=458df77b';
+import { loadPieces } from './gfx.js?v=458df77b';
+import { loadStage, stageReady } from './stage.js?v=458df77b';
+import { LEVELS, levelById } from './levels.js?v=458df77b';
+import { Game, BOX } from './game.js?v=458df77b';
+import { View, pcol } from './render.js?v=458df77b';
+import { Input, touchPad, SRC, turn, local, padsWork } from './input.js?v=458df77b';
+import { ITEMS } from './items.js?v=458df77b';
+import { Demo } from './demo.js?v=458df77b';
+import { DT } from './sim.js?v=458df77b';
+import { Sound, soundFor } from './audio.js?v=458df77b';
+import { Host, Guest, newCode, getRoom, watchRooms, TOK } from './net.js?v=458df77b';
+import { seen, onSeen, look } from './seen.js?v=458df77b';
+import { loadFonts } from './fonts.js?v=458df77b';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const store = { get(k, d) { try { const v = localStorage.getItem('npl-party.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('npl-party.' + k, JSON.stringify(v)); } catch (e) { /* private window */ } } };

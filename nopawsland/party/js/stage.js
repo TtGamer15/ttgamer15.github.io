@@ -1,8 +1,8 @@
 // The places. Four painted layers each (far, mid, main, front), and everything in them that moves, swings, bends or flies away.
-import { LAYER } from './places.js?v=6058e4e3';
-import { put, puff, glow, cord, light, shade, fire } from './gfx.js?v=6058e4e3';
-import { drawMob } from './art.js?v=6058e4e3';
-import { solid, tideAt, moverAt, logAt, shellAt, windAt, HONK, subAt, brakeAt, tilesAt, ENGINE } from './sim.js?v=6058e4e3';
+import { LAYER } from './places.js?v=458df77b';
+import { put, puff, glow, cord, light, shade, fire } from './gfx.js?v=458df77b';
+import { drawMob } from './art.js?v=458df77b';
+import { solid, tideAt, moverAt, logAt, shellAt, windAt, HONK, subAt, brakeAt, tilesAt, ENGINE } from './sim.js?v=458df77b';
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /** colours of dust and chips, the light the loose pieces stand in, and how dark it is (lamps shine more) */
@@ -80,16 +80,26 @@ export function layer(c, S, n, k, W, H) {
   const e = pics.get(S.id), im = e && e.im[n], q = S.q[n], L = S.L; if (!im || !q) return false; const f = FAC[n][3]; let s = k.s; const cx = L.w / 2 + (k.x - L.w / 2) * f, cy = L.h / 2 + (k.y - L.h / 2) * f;
   if (n === 'far') s = Math.max(s, W / (L.w + 22), H / (L.h + 14)); const u = s / q[2];                      // points on the screen per point of the picture
   let X = W / 2 + (q[0] - cx) * s, Y = H / 2 + (q[1] - cy) * s; onward(c, im, u, X, Y, W, H, S.q.track && SLOW[n], n === 'main' && TRUNKS[S.id] && TRUNKS[S.id].map(([a, b]) => [a - q[0], b - q[0]]), S.id === 'train' ? false : s); if (S.q.track && SLOW[n]) { rolling(c, im, u, X, Y, (S.way || 0) * SLOW[n] * s, W, H); return true; } const x0 = Math.max(0, Math.floor(-X / u) - 1), y0 = Math.max(0, Math.floor(-Y / u) - 1), x1 = Math.min(im.width, Math.ceil((W - X) / u) + 1), y1 = Math.min(im.height, Math.ceil((H - Y) / u) + 1); if (x1 <= x0 || y1 <= y0) return true;
-  c.drawImage(im, x0, y0, x1 - x0, y1 - y0, X + x0 * u, Y + y0 * u, (x1 - x0) * u, (y1 - y0) * u); if (S.id !== 'train' && (X > 0 || X + im.width * u < W)) beside(c, im, u, X, Y, W, H); return true;
+  c.drawImage(im, x0, y0, x1 - x0, y1 - y0, X + x0 * u, Y + y0 * u, (x1 - x0) * u, (y1 - y0) * u); if (S.id === 'train') return true; const over = X > 0 || X + im.width * u < W, my = Y + (im.height - MELT) * u; if (over) beside(c, im, u, X, Y, W, H); if (my < H) { const m = melt(im); c.drawImage(m, x0, 0, x1 - x0, MELT, X + x0 * u, my, (x1 - x0) * u, MELT * u); if (over) beside(c, m, u, X, my, W, H); } return true;
 }
 /** whatever stands at the edge of a picture goes on past it: walls, ground, beams, tree trunks. So nobody ever looks over the edge of the map. Below it is soft, one colour melts into the next */
 const TRUNKS = { bridge: [[18.95, 21.1]], swamp: [[4.55, 5.7], [23.55, 25.05]] };
-const feet = new WeakMap(); function foot(im) { let f = feet.get(im); if (!f) { f = document.createElement('canvas'); f.width = Math.max(2, Math.round(im.width / 170)); f.height = 1; const g = f.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, im.height - 8, im.width, 8, 0, 0, f.width, 1); feet.set(im, f); } return f; }
+const feet = new WeakMap(); function foot(im) { let f = feet.get(im); if (!f) { f = document.createElement('canvas'); f.width = Math.max(2, Math.round(im.width / 170)); f.height = 1; const g = f.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, im.height - RIM - 14, im.width, 14, 0, 0, f.width, 1); feet.set(im, f); } return f; }
+/** the last bit of the ground melts into that one colour, so there is no line where the picture ends. The outermost points of a picture (RIM) are darker, they don't show */
+const RIM = 18, MELT = 110, melts = new WeakMap(); function melt(im) {
+  let m = melts.get(im); if (m) return m; m = document.createElement('canvas'); m.width = im.width; m.height = MELT; const g = m.getContext('2d'), h = im.height, G = g.createLinearGradient(0, 0, 0, MELT); g.drawImage(im, 0, h - MELT, im.width, MELT - RIM, 0, 0, im.width, MELT - RIM); g.drawImage(im, 0, h - RIM - 2, im.width, 1, 0, MELT - RIM - 1, im.width, RIM + 1);
+  g.globalCompositeOperation = 'source-in'; g.imageSmoothingEnabled = true; g.drawImage(foot(im), 0, 0, im.width, MELT); g.globalCompositeOperation = 'destination-in'; for (let i = 0; i <= 8; i++) { const t = i / 8; G.addColorStop(t * (MELT - RIM) / MELT, `rgba(0,0,0,${t * t * (3 - 2 * t)})`); } G.addColorStop(1, '#000'); g.fillStyle = G; g.fillRect(0, 0, im.width, MELT); melts.set(im, m); return m;
+}
+/** one row or column of a picture, taken out at its full size. Some graphics cards mix a few rows together when they shrink a picture, and then a roof just below the edge would be smeared all over the sky. null: there is nothing there */
+const edges = new WeakMap(); function edge(im, k, x, y, w, h) {
+  let m = edges.get(im); if (!m) edges.set(im, m = {}); if (m[k] !== undefined) return m[k]; const f = document.createElement('canvas'); f.width = w; f.height = h; const g = f.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false; g.drawImage(im, x, y, w, h, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data; let any = false; for (let i = 3; i < d.length; i += 4) if (d[i] > 60) { any = true; break; } return (m[k] = any ? f : null);
+}
 function onward(c, im, u, X, Y, W, H, wide, only, left) {
-  const w = im.width, h = im.height, R = X + w * u, B = Y + h * u, x0 = Math.max(0, Math.floor(-X / u)), x1 = Math.min(w, Math.ceil((W - X) / u)), y0 = Math.max(0, Math.floor(-Y / u)), y1 = Math.min(h, Math.ceil((H - Y) / u)), put = (q, sx, sy, sw, sh, a, b, d, e) => { if (d > 0 && e > 0 && sw > 0 && sh > 0) c.drawImage(q, sx, sy, sw, sh, a, b, d, e); }, o = 1;
+  const w = im.width, h = im.height, R = X + w * u, B = Y + h * u, x0 = Math.max(0, Math.floor(-X / u)), x1 = Math.min(w, Math.ceil((W - X) / u)), y0 = Math.max(0, Math.floor(-Y / u)), y1 = Math.min(h, Math.ceil((H - Y) / u)), put = (q, sx, sy, sw, sh, a, b, d, e) => { if (q && d > 0 && e > 0 && sw > 0 && sh > 0) c.drawImage(q, sx, sy, sw, sh, a, b, d, e); }, o = 1;
   if (B < H && left !== false) { const f = foot(im), n = f.width; if (wide) put(f, n >> 1, 0, 1, 1, 0, B - o, W, H - B + o); else { put(f, 0, 0, n, 1, X, B - o, w * u, H - B + o); put(f, 0, 0, 1, 1, 0, B - o, X + o, H - B + o); put(f, n - 1, 0, 1, 1, R - o, B - o, W - R + o, H - B + o); } }
-  if (wide) return; if (Y > 0) { if (only) for (const [a, b] of only) { const p = Math.max(x0, Math.round(a / u * left)), e = Math.min(x1, Math.round(b / u * left)); put(im, p, 1, e - p, 1, X + p * u, 0, (e - p) * u, Y + 2 * u); } else { put(im, x0, 0, x1 - x0, 1, X + x0 * u, 0, (x1 - x0) * u, Y + o); if (X > 0) put(im, 0, 0, 1, 1, 0, 0, X + o, Y + o); if (R < W) put(im, w - 1, 0, 1, 1, R - o, 0, W - R + o, Y + o); } }
-  if (left === false) { if (X > 0) put(im, 0, y0, 1, y1 - y0, 0, Y + y0 * u, X + o, (y1 - y0) * u); if (R < W) put(im, w - 1, y0, 1, y1 - y0, R - o, Y + y0 * u, W - R + o, (y1 - y0) * u); return; }
+  if (wide) return; if (Y > 0) { const t = edge(im, 't', 0, only ? 1 : 0, w, 1); if (only) for (const [a, b] of only) { const p = Math.max(x0, Math.round(a / u * left)), e = Math.min(x1, Math.round(b / u * left)); put(t, p, 0, e - p, 1, X + p * u, 0, (e - p) * u, Y + 2 * u); } else { put(t, x0, 0, x1 - x0, 1, X + x0 * u, 0, (x1 - x0) * u, Y + o); if (X > 0) put(t, 0, 0, 1, 1, 0, 0, X + o, Y + o); if (R < W) put(t, w - 1, 0, 1, 1, R - o, 0, W - R + o, Y + o); } }
+  if (left === false) { if (X > 0) put(edge(im, 'l', 0, 0, 1, h), 0, y0, 1, y1 - y0, 0, Y + y0 * u, X + o, (y1 - y0) * u); if (R < W) put(edge(im, 'r', w - 1, 0, 1, h), 0, y0, 1, y1 - y0, R - o, Y + y0 * u, W - R + o, (y1 - y0) * u); return; }
 }
 /** the same at the sides, drawn after the picture itself, over its edge */
 function beside(c, im, u, X, Y, W, H) {
