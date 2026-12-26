@@ -1,10 +1,11 @@
 // The match: supply drop, building, running, points. Runs on the device that hosts; knows nothing about screens or keys.
-import { LEVELS, levelById } from './levels.js?v=29a5ae85';
-import { ITEMS, ITEM_IDS, cellsOf, turnsOf, blastAt } from './items.js?v=29a5ae85';
-import { newRun, step, scoreRun, DT, TIME, makeWorld } from './sim.js?v=29a5ae85';
-import { Bot, Planner, field, fits, usedCells, settle, choosePlace } from './bots.js?v=29a5ae85';
-import { lineAt, lineTime } from './eye.js?v=29a5ae85';
+import { LEVELS, levelById } from './levels.js?v=6058e4e3';
+import { ITEMS, ITEM_IDS, cellsOf, turnsOf, blastAt } from './items.js?v=6058e4e3';
+import { newRun, step, scoreRun, DT, TIME, makeWorld } from './sim.js?v=6058e4e3';
+import { Bot, Planner, field, fits, usedCells, settle, choosePlace } from './bots.js?v=6058e4e3';
+import { lineAt, lineTime } from './eye.js?v=6058e4e3';
 
+export const INTRO = 9;                                          // seconds the map is shown before the first crate comes, if nobody presses anything
 export const BOX = { w: 16, h: 9 };                              // the supply crate everybody picks from
 /** what somebody presses during a run, as one small number (it also travels over the network) */
 export const bits = (q) => { const x = Math.abs(q.x || 0) > .3 ? Math.sign(q.x) * Math.min(1, Math.abs(q.x) * 1.15) : 0; return (Math.round(x * 4) + 4) * 8 + (q.j ? 1 : 0) + ((q.y || 0) > .6 || q.d ? 2 : 0) + (q.s ? 4 : 0); };
@@ -46,10 +47,12 @@ export class Game {
     }
     const cols = cnt <= 4 ? cnt : cnt <= 8 ? Math.ceil(cnt / 2) : 5, rows = Math.ceil(cnt / cols);
     this.offer = out.sort(() => r() - .5).map((id, k) => { const row = Math.floor(k / cols), inRow = row === rows - 1 ? cnt - cols * (rows - 1) : cols; return { id, x: BOX.w * (((k % cols) + .5) / inRow), y: BOX.h * ((row + .5) / rows), by: -1 }; });
-    this.cur.forEach((c, i) => { c.x = BOX.w * ((i + 1) / (n + 1)); c.y = BOX.h + .4; c.r = 0; c.ok = false; c.two = null; }); this.hand = this.players.map(() => null); this.placed = this.players.map(() => false); this.mind = this.players.map((p, i) => (p.bot ? { at: .9 + r() * 2.4 + i * .15 } : null)); if (this.talk >= 0 && this.round === 1) { this.say = lineAt(this.talk); this.go('eye'); } else this.go('pick');          // the voice only opens the match
+    this.cur.forEach((c, i) => { c.x = BOX.w * ((i + 1) / (n + 1)); c.y = BOX.h + .4; c.r = 0; c.ok = false; c.two = null; }); this.hand = this.players.map(() => null); this.placed = this.players.map(() => false); this.mind = this.players.map((p, i) => (p.bot ? { at: .9 + r() * 2.4 + i * .15 } : null)); if (this.talk >= 0 && this.round === 1) { this.say = lineAt(this.talk); this.go('eye'); } else this.go(this.round === 1 ? 'intro' : 'pick');          // the voice only opens the match
   }
   /** the match begins: it is dark and somebody has a word to say. Jump skips it */
-  tickEye(inp) { if (this.t > lineTime(this.say) || (this.t > .5 && this.players.some((p, i) => !p.bot && inp[i] && inp[i].j && !this.prev[i].j))) this.go('pick'); }
+  tickEye(inp) { if (this.t > lineTime(this.say) || (this.t > .5 && this.players.some((p, i) => !p.bot && inp[i] && inp[i].j && !this.prev[i].j))) this.go('intro'); }
+  /** the whole map, its name and what is special about it. It goes on when everybody has seen enough */
+  tickIntro(inp) { this.read = this.read || {}; const l = this.players.filter((p) => !p.bot); l.forEach((p) => { const i = p.i, q = inp[i]; if (this.t > .5 && q && q.j && !this.prev[i].j) this.read[i] = true; }); if (this.t > INTRO || (l.length && l.every((p) => this.read[p.i]))) this.go('pick'); }
   take(i, k) { const o = this.offer[k]; if (!o || o.by >= 0 || this.hand[i]) return false; o.by = i; this.hand[i] = o.id; this.ev.push({ k: 'take', i, id: o.id }); return true; }
   near(i, d = 1.5) { const c = this.cur[i]; let b = -1, m = d * d; this.offer.forEach((o, k) => { if (o.by >= 0) return; const q = (o.x - c.x) ** 2 + (o.y - c.y) ** 2; if (q < m) { m = q; b = k; } }); return b; }
   tickPick(inp, dt) {
@@ -129,7 +132,7 @@ export class Game {
   /** one tick of 1/60 s */
   tick(inp) {
     this.t += DT; const ph = this.phase;
-    if (ph === 'eye') this.tickEye(inp); else if (ph === 'pick') this.tickPick(inp, DT); else if (ph === 'place') this.tickPlace(inp, DT); else if (ph === 'ready') this.tickReady(DT); else if (ph === 'run') this.tickRun(inp);
+    if (ph === 'eye') this.tickEye(inp); else if (ph === 'intro') this.tickIntro(inp); else if (ph === 'pick') this.tickPick(inp, DT); else if (ph === 'place') this.tickPlace(inp, DT); else if (ph === 'ready') this.tickReady(DT); else if (ph === 'run') this.tickRun(inp);
     else if (ph === 'score') { const skip = this.players.some((p, i) => !p.bot && inp[i] && inp[i].j && !this.prev[i].j); if (this.t > this.scoreTime() + 1.2 || (skip && this.t > this.scoreTime() * .6)) { if (this.last) { this.rank = [...this.players].sort((a, b) => b.score - a.score || a.i - b.i).map((p) => p.i); this.go('end'); } else this.nextRound(); } }
     this.players.forEach((p, i) => { this.prev[i] = { ...(inp[i] || {}) }; });
   }

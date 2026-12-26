@@ -1,18 +1,18 @@
 // Puts everything together: the page, the lobby, the match on the screen.
-import { loadArt, CREATURES, MOBS, INFO, drawCreature, drawFace } from './art.js?v=29a5ae85';
-import { loadPieces } from './gfx.js?v=29a5ae85';
-import { loadStage, stageReady } from './stage.js?v=29a5ae85';
-import { LEVELS, levelById } from './levels.js?v=29a5ae85';
-import { Game, BOX } from './game.js?v=29a5ae85';
-import { View, pcol } from './render.js?v=29a5ae85';
-import { Input, touchPad, SRC, turn, local, padsWork } from './input.js?v=29a5ae85';
-import { ITEMS } from './items.js?v=29a5ae85';
-import { Demo } from './demo.js?v=29a5ae85';
-import { DT } from './sim.js?v=29a5ae85';
-import { Sound, soundFor } from './audio.js?v=29a5ae85';
-import { Host, Guest, newCode, getRoom, watchRooms, TOK } from './net.js?v=29a5ae85';
-import { seen, onSeen, look } from './seen.js?v=29a5ae85';
-import { loadFonts } from './fonts.js?v=29a5ae85';
+import { loadArt, CREATURES, MOBS, INFO, drawCreature, drawFace } from './art.js?v=6058e4e3';
+import { loadPieces } from './gfx.js?v=6058e4e3';
+import { loadStage, stageReady } from './stage.js?v=6058e4e3';
+import { LEVELS, levelById } from './levels.js?v=6058e4e3';
+import { Game, BOX } from './game.js?v=6058e4e3';
+import { View, pcol } from './render.js?v=6058e4e3';
+import { Input, touchPad, SRC, turn, local, padsWork } from './input.js?v=6058e4e3';
+import { ITEMS } from './items.js?v=6058e4e3';
+import { Demo } from './demo.js?v=6058e4e3';
+import { DT } from './sim.js?v=6058e4e3';
+import { Sound, soundFor } from './audio.js?v=6058e4e3';
+import { Host, Guest, newCode, getRoom, watchRooms, TOK } from './net.js?v=6058e4e3';
+import { seen, onSeen, look } from './seen.js?v=6058e4e3';
+import { loadFonts } from './fonts.js?v=6058e4e3';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const store = { get(k, d) { try { const v = localStorage.getItem('npl-party.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('npl-party.' + k, JSON.stringify(v)); } catch (e) { /* private window */ } } };
@@ -45,13 +45,17 @@ const ACT = {
 
 // ------------------------------------------------------------------ the page
 function page() {
-  const w = $('#whoCards'); w.innerHTML = CREATURES.filter((c) => c !== 'arachey').map((c) => `<div class="card"><img src="img/who/${c}.webp?v=92f719fd" width="480" height="360" loading="lazy" alt="${INFO[c].name}"><b>${INFO[c].name}</b><span>${WHO[c]}</span></div>`).join('') + (oddOpen() ? `<div class="card"><img src="img/who/arachey.webp?v=92f719fd" width="480" height="360" loading="lazy" alt="Arachey"><b>Arachey</b><span>${WHO.arachey}</span></div>` : `<div class="card odd"><div class="q" aria-hidden="true">???</div><b>Somebody else</b><span>Hiding somewhere on the <a href="${MAP}">Grimtide map</a>. Find it there and you can play as it here.</span></div>`);
-  $('#placeCards').innerHTML = LEVELS.map((l) => `<div class="card"><img src="img/l/${l.id}.webp?v=92f719fd" width="640" height="336" loading="lazy" alt="The level ${l.name}"><b>${l.name}</b><span>${l.says} <i>${l.tip}</i></span></div>`).join('');
+  const w = $('#whoCards'); w.innerHTML = CREATURES.filter((c) => c !== 'arachey').map((c) => `<div class="card"><img src="img/who/${c}.webp?v=34330e2f" width="480" height="360" loading="lazy" alt="${INFO[c].name}"><b>${INFO[c].name}</b><span>${WHO[c]}</span></div>`).join('') + (oddOpen() ? `<div class="card"><img src="img/who/arachey.webp?v=34330e2f" width="480" height="360" loading="lazy" alt="Arachey"><b>Arachey</b><span>${WHO.arachey}</span></div>` : `<div class="card odd"><div class="q" aria-hidden="true">???</div><b>Somebody else</b><span>Hiding somewhere on the <a href="${MAP}">Grimtide map</a>. Find it there and you can play as it here.</span></div>`);
+  $('#placeCards').innerHTML = LEVELS.map((l) => `<div class="card"><img src="img/l/${l.id}.webp?v=34330e2f" width="640" height="336" loading="lazy" alt="The level ${l.name}"><b>${l.name}</b><span>${l.says} <i>${l.tip}</i></span></div>`).join('');
 }
 let demo = null, demoView = null, demoOn = true;
-function startDemo() { const cv = $('#demo'); demoView = new View(cv); demoView.low = glass; demo = new Demo(glass ? 4 : 5, App.first); new IntersectionObserver((e) => { demoOn = e[0].isIntersecting; }, { threshold: .05 }).observe($('.hero')); if (calm) { for (let i = 0; i < 60 * 14 && demo.phase !== 'run'; i++) demo.tick(); for (let i = 0; i < 70; i++) demo.tick(); } }
+function startDemo() { const cv = $('#demo'); demoView = new View(cv); demoView.low = glass; demo = new Demo(glass ? 4 : 5, App.first); new IntersectionObserver((e) => { demoOn = e[0].isIntersecting; }, { threshold: .05 }).observe($('.hero')); if (calm) still(); }
+/** less motion: a picture from the middle of a run */
+function still() { for (let i = 0; i < 60 * 14 && demo.phase !== 'run'; i++) demo.tick(); for (let i = 0; i < 70; i++) demo.tick(); demo.drawn = ''; }
+/** after a match the pictures of the place behind the title can be gone: only two places stay in memory. Then it goes on where the match was, or fetches them again */
+function wakeDemo() { const id = [App.last, App.ahead, App.next].find((q) => q && stageReady(q)); if (id) { demo.goTo(levelById(id)); if (calm) still(); } else loadStage(demo.level.id); }
 function demoFrame(dt) {
-  if (!demo || !demoOn || document.hidden || !stageReady(demo.level.id)) return; if (!calm) { demo.acc = Math.min((demo.acc || 0) + dt, .1); while (demo.acc >= DT) { demo.acc -= DT; demo.tick(); } } if (demoView.level !== demo.level) demoView.setLevel(demo.level); demoView.events(demo, demo.ev); demo.ev.length = 0;
+  if (!demo || !demoOn || document.hidden || App.screen !== 'home') return; if (!stageReady(demo.level.id)) { wakeDemo(); if (!stageReady(demo.level.id)) return; } if (!calm) { demo.acc = Math.min((demo.acc || 0) + dt, .1); while (demo.acc >= DT) { demo.acc -= DT; demo.tick(); } } if (demoView.level !== demo.level) demoView.setLevel(demo.level); demoView.events(demo, demo.ev); demo.ev.length = 0;
   const k = demoView.cv.width + ' ' + demoView.cv.height; if (calm && demo.drawn === k) return; demoView.frame(demo, calm ? .5 : dt, { quiet: true, demo: true, calm: true, under: small() && demoView.tall }); demo.drawn = k;          // less motion: a still picture, but a new one whenever the window changed, because that wipes it
 }
 
@@ -81,7 +85,7 @@ const CROSS = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
 const small = () => document.documentElement.classList.contains('phone');
 function lobby() {
   if (!App.guest) fetchNext(); const act = document.activeElement, keep = act && act.dataset && act.dataset.id ? [act.dataset.id, act.dataset.do, act.selectionStart] : null; App.was = small(); if (App.was) phone(); else wide(); picFrame(0, true); App.popped = null;
-  const bg = $('#lobBg'), pl = App.opts.level; bg.classList.toggle('on', pl !== 'any'); if (pl !== 'any') bg.style.backgroundImage = `url(img/l/${pl}.webp?v=92f719fd)`;
+  const bg = $('#lobBg'), pl = App.opts.level === 'any' ? App.next || App.last || App.first.id : App.opts.level; bg.classList.add('on'); bg.style.backgroundImage = `url(img/l/${pl}.webp?v=34330e2f)`;
   if (keep) { const e = $(`#lobby [data-id="${keep[0]}"][data-do="${keep[1]}"]`); if (e) { e.focus(); if (keep[2] !== undefined && e.setSelectionRange) e.setSelectionRange(keep[2], keep[2]); } }
 }
 function wide() {
@@ -96,7 +100,7 @@ function wide() {
 }
 /** the small one: one thing at a time, everything fits on the screen, and Start is always at the top */
 const TABS = { me: 'You', them: 'Players', place: 'Place', room: 'Room' }; App.tab = 'me';
-const placeBtns = () => [`<button class="any" role="radio" data-l="any" aria-checked="${App.opts.level === 'any'}">Surprise me</button>`, ...LEVELS.map((l) => `<button role="radio" data-l="${l.id}" aria-checked="${App.opts.level === l.id}"><img src="img/l/${l.id}.webp?v=92f719fd" alt=""><span>${l.name}</span></button>`)].join('');
+const placeBtns = () => [`<button class="any" role="radio" data-l="any" aria-checked="${App.opts.level === 'any'}">Surprise me</button>`, ...LEVELS.map((l) => `<button role="radio" data-l="${l.id}" aria-checked="${App.opts.level === l.id}"><img src="img/l/${l.id}.webp?v=34330e2f" alt=""><span>${l.name}</span></button>`)].join('');
 function phone() {
   const g = App.guest, me = App.slots.find(isMine), box = $('#phIn'), rooms = App.rooms || App.net || App.noRoom, t = App.tab === 'room' && !rooms ? 'me' : App.tab, at = box.dataset.t === t ? box.scrollTop : 0; box.dataset.t = t;
   $('#tabs').innerHTML = Object.keys(TABS).filter((k) => k !== 'room' || rooms).map((k) => `<button role="tab" data-tab="${k}" aria-selected="${k === t}">${TABS[k]}${k === 'them' ? ` <i>${App.slots.length}</i>` : ''}</button>`).join(''); $('.ph-go').hidden = g; $('#phWait').hidden = !g;
@@ -212,7 +216,7 @@ function enter() {
   show('game'); $('#endPanel').hidden = true; App.paused = false; App.acc = 0; App.ended = false; App.hints = 0; if (!App.view) { App.view = new View($('#cv')); App.view.onLive = (n, x, L, vol = .8) => { if (App.screen === 'game') { const h = App.view.hear(x); if (h.vol > .2) sound.play(n, { rate: .92 + Math.random() * .16, vol: vol * h.vol, pan: h.pan }); } }; App.view.onPoint = (q) => sound.play(q.k === 'made' ? 'point' : 'point2', { rate: 1 + Math.random() * .1 }); } App.view.resize(); App.view.sc = null; App.view.setLevel(App.G.level); waitFor(App.G.level.id); App.mine = App.local.map((q) => q.i); inp.at = null; inp.clear(); if (document.activeElement) document.activeElement.blur();
 }
 /** the pictures of a place come when it is needed. Until then nobody moves */
-function waitFor(id) { if (stageReady(id)) return; const l = $('#load'), b = $('.lb i'); l.hidden = false; l.style.opacity = 1; b.style.width = '6%'; loadStage(id).then(() => { l.style.opacity = 0; setTimeout(() => { l.hidden = true; }, 320); }); const t = setInterval(() => { if (l.hidden || stageReady(id)) return clearInterval(t); b.style.width = Math.min(94, parseFloat(b.style.width) + 7) + '%'; }, 160); }
+function waitFor(id) { if (stageReady(id) || App.waits === id) return; App.waits = id; const l = $('#load'), b = $('.lb i'); l.hidden = false; l.style.opacity = 1; b.style.width = '6%'; loadStage(id).then(() => { App.waits = ''; l.style.opacity = 0; setTimeout(() => { l.hidden = true; }, 320); }); const t = setInterval(() => { if (l.hidden || stageReady(id)) return clearInterval(t); b.style.width = Math.min(94, parseFloat(b.style.width) + 7) + '%'; }, 160); }
 /** the next place is fetched while everybody is still choosing */
 function fetchNext() { let lv = App.opts.level; if (lv === 'any') { if (!App.next || App.next === App.last) { const l = LEVELS.filter((q) => q.id !== App.last); App.next = l[Math.floor(Math.random() * l.length)].id; } lv = App.next; } if (App.ahead !== lv) { App.ahead = lv; loadStage(lv); } return lv; }
 function backToLobby() { if (App.net && !App.guest) App.net.stop(); App.G = null; if (App.guest) { show('lobby'); lobby(); return; } show('lobby'); lobby(); }
@@ -224,7 +228,7 @@ inp.onKey = (e) => { sound.unlock(); if (App.screen === 'game' && (e.code === 'E
 const cv = $('#cv'); const ptrPlayer = () => App.local && App.local.find((q) => q.src === 'touch' || q.src === 'k' || q.src === 'k1');
 function spot([x, y, finger]) { const G = App.G, V = App.view; if (!G || !V || !ptrPlayer()) return null; if (G.phase === 'pick') return V.inCrate(x, y); if (G.phase !== 'place') return null; const w = V.panes.find((p) => p.i === ptrPlayer().i) || V.panes[0], q = V.toLevel(x, y, w); if (finger && w && w.cam) q[1] -= 58 / w.cam.s; return q; }
 function point(e) { const [x, y] = local(e, cv); App.ptr = [x, y, e.pointerType !== 'mouse']; return spot(App.ptr); }
-cv.addEventListener('pointerdown', (e) => { sound.unlock(); if (App.G && App.G.phase === 'eye') { inp.tapJ = true; return; } if (App.G && App.G.phase === 'run' && App.mine.length === 1 && App.view) { App.view.watch(App.mine[0], 1); return; } const q = point(e); if (!q) return; if (e.pointerType === 'mouse') { inp.at = q; if (e.button === 2) inp.tapS = true; else inp.tapJ = true; return; } inp.at = q; if (App.G.phase === 'pick') inp.tapJ = true; else App.drag = e.pointerId; });
+cv.addEventListener('pointerdown', (e) => { sound.unlock(); if (App.G && (App.G.phase === 'eye' || App.G.phase === 'intro')) { inp.tapJ = true; return; } if (App.G && App.G.phase === 'run' && App.mine.length === 1 && App.view) { App.view.watch(App.mine[0], 1); return; } const q = point(e); if (!q) return; if (e.pointerType === 'mouse') { inp.at = q; if (e.button === 2) inp.tapS = true; else inp.tapJ = true; return; } inp.at = q; if (App.G.phase === 'pick') inp.tapJ = true; else App.drag = e.pointerId; });
 cv.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' && App.drag !== e.pointerId) return; const q = point(e); if (q) inp.at = q; }); for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => { App.drag = null; App.ptr = null; }); cv.addEventListener('pointerleave', () => { App.ptr = null; });
 cv.addEventListener('wheel', (e) => { if (App.G && App.G.phase === 'place') { e.preventDefault(); const n = performance.now(); if (n - (App.wh || 0) > 160) { App.wh = n; inp.tapS = true; } } }, { passive: false }); cv.addEventListener('contextmenu', (e) => e.preventDefault());
 $('#turnBtn').addEventListener('click', () => { inp.tapS = true; }); $('#putBtn').addEventListener('click', () => { inp.tapJ = true; }); touchPad($('#pad'), inp);
@@ -243,7 +247,7 @@ function endRoom() { const e = $('#endPanel'), was = e.hidden; e.hidden = false;
 /** nobody but bots left in the run: a bit faster, after a moment */
 const botsOnly = (G) => G.phase === 'run' && G.R && G.players.some((p) => !p.bot) && G.players.every((p, i) => p.bot || G.R.P[i].st !== 0) && G.R.P.some((p) => p.st === 0);
 function gameFrame(dt) {
-  const G = App.G, V = App.view; if (!G || !stageReady(G.level.id)) return; if (!App.paused) {
+  const G = App.G, V = App.view; if (!G) return; if (!stageReady(G.level.id)) { waitFor(G.level.id); return; } if (!App.paused) {
     App.acc = Math.min(App.acc + dt * (!App.guest && botsOnly(G) && (App.alone = (App.alone || 0) + dt) > 3 ? 1.6 : 1), .12); if (!botsOnly(G)) App.alone = 0; if (App.ptr && inp.at && (App.drag != null || !App.ptr[2])) { const w = spot(App.ptr); if (w) inp.at = w; } while (App.acc >= DT) {
       App.acc -= DT; if (G.phase !== App.ph) { App.ph = G.phase; inp.at = null; } const run = G.phase === 'run' || G.phase === 'ready', q = []; for (const l of App.local) q[l.i] = inp.read(l.src, run); lookAround(G, q); if (App.surrender > 0 && App.local.length === 1) { App.surrender -= DT; q[App.local[0].i] = { x: 0, y: 1, d: true }; if (G.phase !== 'run') App.surrender = 0; } if (App.net && !App.guest) App.net.inputs(App.remote, q); G.tick(q); inp.clear(); if (App.net && !App.guest) App.net.tick(G);
       if (G.ev.length) { V.events(G, G.ev); for (const e of G.ev) { if (e.k === 'phase') { if (e.ph === 'eye' && G.say >= 0) { sound.talk(G.say, G.t); if (!App.guest) store.set('voice', App.talk + 1); } else sound.hush(); } const s = soundFor(e, G, App.mine); if (s) { const h = e.i !== undefined && App.mine.includes(e.i) ? { vol: 1, pan: 0 } : V.hear(e.x, e.y); if (h.vol > .14) sound.play(s[0], { ...s[1], vol: (s[1].vol === undefined ? 1 : s[1].vol) * h.vol, pan: h.pan }); } if (e.k === 'climb' && App.mine.includes(e.i)) App.hops = (App.hops || 0) + 1; if (e.k === 'ko' && App.mine.includes(e.i) && navigator.vibrate) navigator.vibrate(60); } G.ev.length = 0; }

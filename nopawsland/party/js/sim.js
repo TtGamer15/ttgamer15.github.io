@@ -1,6 +1,6 @@
 // The rules of a run: moving, traps, toys. No drawing in here, so the same code runs on every device, in the bots' heads and in the tests.
 // 1 unit = one cell, y grows downwards, a player's (x, y) is the middle of its feet.
-import { ITEMS, cellsOf, DIR } from './items.js?v=29a5ae85';
+import { ITEMS, cellsOf, DIR } from './items.js?v=6058e4e3';
 
 export const DT = 1 / 60;
 export const P = { w: .8, h: 1.15, run: 7.8, accG: 66, accA: 46, fric: 62, drag: 11, g: 42, jump: 16.4, cut: .45, fall: 18, slide: 5, wx: 8.6, wy: 14, climb: 9.6, hold: .17, again: .23, coyote: .09, buffer: .11 };      // climb: a tap on a wall. hold: keep the button down this long and it is a leap off the wall instead
@@ -11,14 +11,14 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const toward = (v, t, d) => (v < t ? Math.min(v + d, t) : Math.max(v - d, t));
 
 // ------------------------------------------------------------------ the world
-const SOLID = { '#': 1, m: 1, w: 1, b: 1, o: 1, '=': 2, p: 2, L: 2, e: 2 };
+const SOLID = { '#': 1, m: 1, w: 1, b: 1, o: 1, '=': 2, p: 2, L: 2, e: 2, c: 2 };
 export function makeWorld(level, items = [], seed = 1) {
   const w = level.w, h = level.h, W = { L: level, w, h, seed, items, OY: 10, GW: w, GH: h + 10, haz: [], mov: [], fans: [], mud: [], mines: [], corks: [], bould: [], drums: [], holes: [], shiny: [], pads: [], planks: [], belts: [], mach: new Map(), broke: [], toys: (level.toys || []).map((q) => ({ ...q, t: -99, by: -1, hit: -99, done: true })), honk: -99, own: new Int16Array(w * (h + 10)).fill(-1) };
   W.S = new Uint8Array(W.GW * W.GH); W.F = new Uint8Array(W.GW * W.GH);
   const ix = (x, y) => (y + W.OY) * w + x;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const c = level.g[y * w + x], i = ix(x, y); W.S[i] = SOLID[c] || 0;
-    if (c === 'o') W.F[i] = 7; if (c === 'e') W.F[i] = 8;
+    if (c === 'o') W.F[i] = 7; if (c === 'e') W.F[i] = 8; if (c === 'c') W.F[i] = 9;
     if (c === 'p') W.planks.push({ x, y, t: -1 });
     if (c === 'L') W.pads.push({ x, y, t: -1, back: -1 });
     if (c === '^') W.haz.push({ k: 'box', b: [x + .08, y + .45, x + .92, y + 1], by: -1, why: 'wire' });
@@ -52,6 +52,9 @@ export function makeWorld(level, items = [], seed = 1) {
   for (const z of [...W.haz, ...W.mov, ...W.fans, ...W.belts]) { const n = z.by !== undefined ? z.by : z.n; if (n >= 0 && z.k !== 'box') { z.hu = -1; z.ha = 0; W.mach.set(n, z); } }          // machines can be stopped
   const tw = level.twist;
   for (const [x, w2] of level.rafts || []) W.mov.push({ n: -1, raft: true, w: 2, x, ph: w2, T: 1, ax: 0, ay: 0, y: 0 });
+  for (const m of level.movs || []) W.mov.push({ n: -1, T: 1, ph: 0, ax: 0, ay: 0, ...m });
+  for (const [x, y, len] of level.vents || []) { let l = 0; while (l < len && solid(W, Math.floor(x), y - 1 - l) !== 1) l++; W.fans.push({ n: -1, steam: true, dx: 0, dy: -1, x, y, len: l, b: [x - .75, y - l, x + .75, y] }); }
+  if (level.tiles) W.tiles = level.tiles.map(([x, vx, d]) => { let v = .3; const at = (k) => [x + vx * k, 5.1 + 11 * k * k - 1.5 * k]; while (v < 2) { const [a, b] = at(v); if (solid(W, Math.floor(a), Math.floor(b)) === 1) break; v += .02; } const [a, b] = at(v); return { x, vx, d, v, at, hit: v < 2 ? [a, Math.floor(b)] : null }; });      // where every roof tile will land
   if (tw.k === 'swamp') for (const [x, p] of tw.leaps) W.haz.push({ k: 'fish', by: -1, why: 'pirhino', x, y: tw.water + .5, up: tw.up, T: tw.every, air: 1.35, ph: p / tw.every, r: .4 });
   if (tw.k === 'mortar') {
     W.shells = []; const top = (x) => { for (let y = -2; y < h; y++) if (solid(W, x, y) === 1) return y; return h; };
@@ -69,8 +72,15 @@ export const setCell = (W, x, y, v) => { const j = y + W.OY; if (x >= 0 && x < W
 export const own = (z, t) => (!(z.hu >= 0) ? t : t < z.hu ? z.ha : z.ha + t - z.hu);
 export const jammed = (z, t) => z.hu > t;
 export const HONK = 5;
-export const tideAt = (W, t) => { const q = W.L.twist; return q.k === 'tide' ? q.mid + q.amp * Math.cos((t / q.every) * Math.PI * 2) : q.k === 'swamp' ? q.water : 99; };
-export const moverAt = (W, m, t) => { if (m.raft) return [m.x + .25 * Math.sin(t * .9 + m.ph), tideAt(W, t) - .35 + .06 * Math.sin(t * 2.1 + m.ph)]; const s = Math.sin((own(m, t) / m.T + m.ph) * Math.PI * 2 - Math.PI / 2); return [m.x + m.ax * s, m.y + m.ay * s]; };
+export const tideAt = (W, t) => { const q = W.L.twist; return q.k === 'tide' ? q.mid + q.amp * Math.cos((t / q.every) * Math.PI * 2) : q.k === 'swamp' || q.k === 'sub' ? q.water : q.k === 'ride' ? q.low - .4 : 99; };
+/** how deep the submarine is right now: 0 up, 1 under water. below 0: it is about to dive */
+export const subAt = (W, t) => { const q = W.L.twist, u = t % q.every, s = (v) => v * v * (3 - 2 * v); return u < q.up - 1.8 ? 0 : u < q.up ? -.001 : u < q.up + 1.5 ? s((u - q.up) / 1.5) : u < q.every - 1.5 ? 1 : 1 - s((u - q.every + 1.5) / 1.5); };
+/** somebody pulled the brake: everybody slides */
+export const brakeAt = (W, t) => { for (const q of W.toys) if (q.k === 'brake') { const u = t - q.t; if (u >= .12 && u < 1) return Math.min(1, (u - .12) * 8, (1 - u) * 5); } return 0; };
+/** somebody rang the bell: loose roof tiles slide off the church tower. [x, y, seconds since it let go, who rang, tile] */
+export const tilesAt = (W, t) => { const l = []; if (!W.tiles) return l; for (const z of W.toys) if (z.k === 'bell' && z.t > -9) for (const q of W.tiles) { const v = t - z.t - W.L.twist.warn - q.d; if (v < -W.L.twist.warn - q.d || v > q.v) continue; const [x, y] = v > 0 ? q.at(v) : [q.x, 5.1]; l.push([x, y, v, z.by, q]); } return l; };
+export const ENGINE = [1.3, 3];
+export const moverAt = (W, m, t) => { if (m.sub) return [m.x, m.y + Math.max(0, subAt(W, t)) * W.L.twist.down]; if (m.raft) return [m.x + .25 * Math.sin(t * .9 + m.ph), tideAt(W, t) - .35 + .06 * Math.sin(t * 2.1 + m.ph)]; const s = Math.sin((own(m, t) / m.T + m.ph) * Math.PI * 2 - Math.PI / 2); return [m.x + m.ax * s, m.y + m.ay * s]; };
 export const clubAt = (z, t) => { const a = z.a * Math.sin((own(z, t) / z.T + z.ph) * Math.PI * 2); return [z.x + Math.sin(a) * z.l, z.y + Math.cos(a) * z.l, a]; };
 export const sawAt = (z, t) => { const s = Math.sin((own(z, t) / z.T + z.ph) * Math.PI * 2); return [z.x + z.ax * s, z.y + z.ay * s]; };
 export const bulAt = (z, t) => { const q = ((own(z, t) / z.T + z.ph) % 1) * z.T * z.v; return q < z.len && !jammed(z, t) ? [z.x + z.dx * q, z.y + z.dy * q, q] : null; };
@@ -96,7 +106,9 @@ export function hurt(W, x, y, t, gr) {
     q = z.k === 'club' ? clubAt(z, t) : z.k === 'saw' ? sawAt(z, t) : z.k === 'bul' ? bulAt(z, t) : fishAt(z, t); if (!q) continue;
     const dx = q[0] - clamp(q[0], x0, x1), dy = q[1] - clamp(q[1], y0, y1); if (dx * dx + dy * dy < z.r * z.r) return z;
   }
-  if (y - .4 > tideAt(W, t)) return { by: -1, why: 'water' };
+  const T = W.L.twist; if (y - .4 > tideAt(W, t)) return { by: -1, why: T.k === 'ride' ? 'track' : 'water' };
+  if (W.tiles) for (const q of tilesAt(W, t)) if (q[2] > 0 && Math.abs(q[0] - x) < .66 && q[1] > y0 - .2 && q[1] < y1 + .2) return { by: -1, why: 'tile', who: q[3] };
+  for (const q of W.toys) if (q.k === 'engine' && t - q.t > ENGINE[0] && t - q.t < ENGINE[1]) { const b = q.box; if (x1 > b[0] && x0 < b[2] && y1 > b[1] && y0 < b[3]) return { by: -1, why: 'engine', who: q.by }; }
   if (gr && W.L.bolts) for (const b of boltsAt(W, t)) if (b[1] === 1 && Math.abs(y - b[0][1]) < .05 && x > b[0][0] - .3 && x < b[0][0] + b[0][2] + .3) return { by: -1, why: 'bolt', who: b[3] };
   return null;
 }
@@ -143,6 +155,7 @@ export function moveP(W, p, inp, t, ev) {
     if (p.lk <= 0) { const tg = ax * sp; if (Math.abs(p.vx) > sp + .1 && (!ax || Math.sign(ax) === Math.sign(p.vx))) p.vx = toward(p.vx, tg, (p.gr ? 40 : 13) * DT); else p.vx = toward(p.vx, tg, (p.gr ? (ax ? P.accG : P.fric) : ax ? P.accA : P.drag) * DT); }
     if (ax) p.f = ax > 0 ? 1 : -1;
     const wind = windAt(W, t); if (Math.abs(wind) > .01 && openSky(W, p)) p.vx += wind * W.L.twist.force * DT * (p.gr ? 1 : 1.25) * (p.gr && ax ? 1.2 : 1);
+    const br = W.L.twist.k === 'ride' ? brakeAt(W, t) : 0; if (br > 0 && p.gr && p.vx < 8) p.vx += 80 * br * DT;
     for (const q of W.fans) { const b = q.b; if (q.hu > t) continue; if (p.x + .3 > b[0] && p.x - .3 < b[2] && p.y - .1 > b[1] && p.y - P.h + .1 < b[3]) { if (q.dy) { p.vy = clamp(p.vy + q.dy * 95 * DT, -10.5, 24); if (q.dy < 0 && p.gr) { p.gr = false; p.on = -1; } } else p.vx = clamp(p.vx + q.dx * 78 * DT, -14, 14); } }
     if (!p.gr) { const slide = p.wl && p.vy > 0 && (Math.sign(ax) === p.wl || (!ax && p.ck > 0)); p.vy = Math.min(p.vy + P.g * (p.vy > 0 ? 1.1 : 1) * DT, slide ? Math.max(P.slide, p.vy - 60 * DT) : P.fall); }
     if (!inp.j && p.up && p.vy < 0) { p.vy *= P.cut; p.up = 0; }
@@ -165,15 +178,22 @@ export function moveP(W, p, inp, t, ev) {
     const dy = was && p.vy >= 0 && p.vy < 2 ? .02 : (p.vy * DT) / SUB, hy = goY(W, p, dy, t);
     if (hy) {
       const f = feat(W, hy[0], hy[1]);
-      if (dy > 0) { if ((f === 1 || f === 7) && !mud) { p.vy = f === 7 ? -23 : -21; p.gr = false; p.up = 0; p.cy = 0; bounce(W, p, hy, ev); break; } if (f === 8) { p.vy = -23.5; p.vx = 9.5; p.f = 1; p.lk = .22; p.gr = false; p.up = 0; p.cy = 0; p.bo = .3; if (ev) ev.push({ k: 'seat', i: p.i, x: p.x, y: p.y }); break; } floor = hy; p.gr = true; p.vy = 0; } else if (f === 3) { p.vy = 15; bounce(W, p, hy, ev); } else p.vy = Math.max(p.vy, 0);
+      if (dy > 0) { if ((f === 1 || f === 7 || f === 9) && !mud) { p.vy = f === 7 ? -23 : f === 9 ? -21.5 : -21; p.gr = false; p.up = 0; p.cy = 0; bounce(W, p, hy, ev); break; } if (f === 8) { p.vy = -23.5; p.vx = 9.5; p.f = 1; p.lk = .22; p.gr = false; p.up = 0; p.cy = 0; p.bo = .3; if (ev) ev.push({ k: 'seat', i: p.i, x: p.x, y: p.y }); break; } floor = hy; p.gr = true; p.vy = 0; } else if (f === 3) { p.vy = 15; bounce(W, p, hy, ev); } else p.vy = Math.max(p.vy, 0);
     }
   }
   // lifts and rafts: solid on top only
   if (!p.gr && p.vy >= 0 && p.drop <= 0) for (let i = 0; i < W.mov.length; i++) { const m = W.mov[i], [mx, my] = moverAt(W, m, t), [, oy] = moverAt(W, m, t - DT); if (p.x + HW > mx + .05 && p.x - HW < mx + m.w - .05 && y0 <= oy + .12 && p.y >= my - .02) { p.on = i; p.y = my; p.gr = true; p.vy = 0; break; } }
+  let side = 0; for (const m of W.mov) if (m.hard && W.mov[p.on] !== m) side = side || boxHit(W, p, m, t);
   for (const q of W.toys) if (q.k === 'cannon' && p.vy > 0 && !p.gr && Math.abs(p.x - q.x - .52) < .62 && p.y > q.y - 1.75 && p.y < q.y - .95) { p.cn = .62; p.x = q.x; p.y = q.y - .1; p.vx = p.vy = 0; p.wl = p.ws = 0; if (ev) ev.push({ k: 'load', i: p.i, x: p.x, y: p.y }); return null; }
   if (p.gr) { p.cy = P.coyote; p.wt = 0; if (!was) { p.land = .16; if (ev) ev.push({ k: 'land', i: p.i, x: p.x, y: p.y, v: vy0 }); } if (gv && !was) p.vx = clamp(p.vx, -P.run, P.run); }
-  else { if (blockX(W, p.x + .06, p.y - .1, 1)) p.wl = 1; else if (blockX(W, p.x - .06, p.y - .1, -1)) p.wl = -1; if (p.wl && (p.x < .6 || p.x > W.w - .6)) p.wl = 0; if (p.wl) { p.lw = p.wl; p.wt = .1; } else p.wt -= DT; }
+  else { if (blockX(W, p.x + .06, p.y - .1, 1)) p.wl = 1; else if (blockX(W, p.x - .06, p.y - .1, -1)) p.wl = -1; if (p.wl && (p.x < .6 || p.x > W.w - .6)) p.wl = 0; if (side) p.wl = side; if (p.wl) { p.lw = p.wl; p.wt = .1; } else p.wt -= DT; }
   return floor;
+}
+/** a solid thing that moves (the container, the submarine's tower). 1 or -1: the player touches its side */
+function boxHit(W, p, m, t) {
+  const [x0, y0] = moverAt(W, m, t), x1 = x0 + m.w, y1 = y0 + m.h, l = p.x + HW - x0, r = x1 - p.x + HW, u = p.y - y0, d = y1 - p.y + P.h; if (u <= .02 || d <= .02 || l < -.03 || r < -.03) return 0;
+  if (l > 0 && r > 0) { if (d < .5 && d < l && d < r && p.vy <= 0) { p.y = y1 + P.h; p.vy = Math.max(p.vy, 0); return 0; } if (l < r) { p.x = x0 - HW - E; p.vx = Math.min(p.vx, 0); } else { p.x = x1 + HW + E; p.vx = Math.max(p.vx, 0); } }
+  return u > .3 ? (l < r ? 1 : -1) : 0;
 }
 const bounce = (W, p, c, ev) => { p.bo = .3; if (ev) ev.push({ k: 'boing', i: p.i, x: p.x, y: p.y, c }); };
 const openSky = (W, p) => { const x = Math.floor(p.x), y = Math.floor(p.y - .5); for (let j = y; j > y - 9; j--) if (solid(W, x, j) === 1) return false; return true; };
@@ -228,6 +248,7 @@ function stepToys(R) {
       const [x, y, , d] = logAt(q, t); if (d) for (const p of R.P) if (alive(p) && !(p.cn > 0) && t - (p.lg === undefined ? -9 : p.lg) > .7 && Math.abs(p.x - x) < 1.5 && p.y > y - .42 && p.y - 1.05 < y + .42) { p.lg = t; push(R, p, q.by === p.i ? -1 : q.by, d * 17, -9); R.ev.push({ k: 'thump', x: p.x, y: p.y - .5 }); }
     } else if (q.k === 'tank' && !q.done && t > q.t) {
       const s = shellAt(q, t); if (!s) { if (t - q.t > 2) q.done = true; } else { const hit = solid(W, Math.floor(s[0]), Math.floor(s[1])) === 1 || R.P.some((p) => alive(p) && Math.hypot(p.x - s[0], p.y - .55 - s[1]) < .75 && !(p.cn > 0)); if (hit || s[0] > W.w - .2) { q.hit = t; q.done = true; hitItem(R, Math.floor(s[0]), Math.floor(s[1])); boom(R, s[0], s[1], 1.7, -1, 'tank', q.by); } }
+    } else if (q.k === 'engine') { if (!q.done && t - q.t >= ENGINE[0]) { q.done = true; R.ev.push({ k: 'engine', x: (q.box[0] + q.box[2]) / 2, y: q.box[3] }); }
     } else if (q.k === 'zap') { const u = t - q.t; if (u >= 1.1 && !q.done) { q.done = true; for (const b of W.L.bolts) R.ev.push({ k: 'bolt', b }); } }
   });
 }
@@ -272,6 +293,9 @@ export function step(R, inp) {
     }
   }
   if (W.shells) for (const k of W.shells) if (!k.said && t >= k.t - 1.2) { k.said = true; ev.push({ k: 'shell', x: k.x, y: k.y }); }
+  const T = W.L.twist, was = t - DT;
+  if (T.k === 'sub') { const u = t % T.every, v = was % T.every; if (u >= T.up - 1.8 && v < T.up - 1.8) ev.push({ k: 'dive', x: 20, y: 15 }); if (u >= T.every - 1.5 && v < T.every - 1.5) ev.push({ k: 'rise', x: 20, y: 17 }); }
+  if (W.tiles) for (const q of W.toys) if (q.k === 'bell') for (const z of W.tiles) { const at = q.t + T.warn + z.d + z.v; if (z.hit && q.t > 0 && t >= at && was < at) ev.push({ k: 'tile', x: z.hit[0], y: z.hit[1] }); }
   if (W.L.twist.k === 'wind') { const n = Math.floor(t / W.L.twist.every); if (R.wk !== n && windAt(W, t)) { R.wk = n; ev.push({ k: 'gust' }); } }
   if (W.shells) for (const k of W.shells) if (!k.done && t >= k.t) { k.done = true; boom(R, k.x, k.y - .1, W.L.twist.r, -1, 'mortar', -1, false); }
   const bo = boltAt(W, t); if (bo && bo[1] < 0 && R.hk !== bo[2]) { R.hk = bo[2]; ev.push({ k: 'hum', x: bo[0][0] + bo[0][2] / 2, y: bo[0][1] }); } if (bo && bo[1] === 1 && R.bk !== bo[2]) { R.bk = bo[2]; ev.push({ k: 'bolt', b: bo[0] }); }

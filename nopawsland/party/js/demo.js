@@ -1,10 +1,10 @@
 // The match that plays itself behind the title.
-import { LEVELS } from './levels.js?v=29a5ae85';
-import { ITEM_IDS, ITEMS } from './items.js?v=29a5ae85';
-import { newRun, step, makeWorld, DT } from './sim.js?v=29a5ae85';
-import { Bot, Planner, choosePlace, settle } from './bots.js?v=29a5ae85';
-import { CREATURES } from './art.js?v=29a5ae85';
-import { loadStage, stageReady } from './stage.js?v=29a5ae85';
+import { LEVELS } from './levels.js?v=6058e4e3';
+import { ITEM_IDS, ITEMS } from './items.js?v=6058e4e3';
+import { newRun, step, makeWorld, DT } from './sim.js?v=6058e4e3';
+import { Bot, Planner, choosePlace, settle } from './bots.js?v=6058e4e3';
+import { CREATURES } from './art.js?v=6058e4e3';
+import { loadStage, stageReady } from './stage.js?v=6058e4e3';
 export class Demo {
   constructor(n = 5, first = LEVELS[0]) { this.n = n; this.level = first; this.k = LEVELS.indexOf(first) + 1; this.turns = 0; this.players = []; this.ev = []; this.cur = []; this.hand = []; this.placed = []; this.offer = []; this.goal = 20; this.round = 1; this.next(); }
   next() {
@@ -12,6 +12,8 @@ export class Demo {
     const L = this.level, who = CREATURES.filter((c) => c !== 'arachey').sort(() => Math.random() - .5).slice(0, this.n); this.items = [];
     this.players = who.map((c, i) => ({ i, c, bot: true, name: '', score: 0 })); const pool = ITEM_IDS.filter((q) => ITEMS[q].kind !== 'extra' && q !== 'hole'); this.todo = 9; this.pool = pool; this.phase = 'ready'; this.t = 0; this.set();
   }
+  /** another place, right now */
+  goTo(L) { this.level = L; this.k = LEVELS.indexOf(L) + 1; this.turns = 0; this.w = 0; this.ev.length = 0; this.next(); }
   set() { this.R = newRun(this.level, this.items, this.players.map((p) => p.c), (Math.random() * 1e6) | 0); this.bots = this.players.map((p, i) => new Bot(i, 'normal')); }
   tick() {
     this.t += DT;

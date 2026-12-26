@@ -1,10 +1,10 @@
 // Everybody on their own device. The device that opened the room runs the match (Host). The others (Guest) send what they press and draw what the host tells them.
 // On the web site it all goes through webroom.js. Inside Claude it goes through the page's own room: whoever has this page open right now and is let in, that is the owner and people who were invited by email
 // (somebody who only has the public link gets no room there, getRoom() gives null).
-import { DT, newRun, stepOne, stepFloors, setCell } from './sim.js?v=29a5ae85';
-import { levelById } from './levels.js?v=29a5ae85';
-import { pickCursor, placeCursor, bits, unbits, BOX } from './game.js?v=29a5ae85';
-import { fits, usedCells } from './bots.js?v=29a5ae85';
+import { DT, newRun, stepOne, stepFloors, setCell } from './sim.js?v=6058e4e3';
+import { levelById } from './levels.js?v=6058e4e3';
+import { pickCursor, placeCursor, bits, unbits, BOX } from './game.js?v=6058e4e3';
+import { fits, usedCells } from './bots.js?v=6058e4e3';
 
 const now = () => performance.now() / 1000, KEEP = 26;                      // how many ticks of keys are sent every time, in case something gets lost
 const LETTERS = 'ABCDEFGHJKLMNPRSTUVWXYZ', BAD = /^(ASS|FUC|FUK|SHI|SEX|CUM|FAG|NIG|KKK|TIT|DIC|COC|PIS|GAY|NAZ|HOE|SLU|WTF|DIE|KIL|RAP|SUC|POR|GUN)|(ASS|FUC|SEX|CUM|FAG|NIG|KKK|TIT|FUK|HOE|NAZ|DIE|RAP)$/;
@@ -13,7 +13,7 @@ export const newCode = () => { for (;;) { let s = ''; for (let i = 0; i < 4; i++
 // ------------------------------------------------------------------ the page's room
 let main = null;
 /** the room everybody with this page open is in. null: not possible here */
-export const getRoom = () => main || (main = window.claude && window.claude.use ? window.claude.use('room').catch(() => null) : import('./webroom.js?v=29a5ae85').then((m) => m.webRooms()).catch(() => null));
+export const getRoom = () => main || (main = window.claude && window.claude.use ? window.claude.use('room').catch(() => null) : import('./webroom.js?v=6058e4e3').then((m) => m.webRooms()).catch(() => null));
 /** matches that are open right now on other devices: [{code, name, n}] */
 export function watchRooms(room, cb, end) { let was = ''; return room.onPeers((c) => { const l = []; for (const p of c.peers) { const q = !p.sameTab && p.presence && p.presence.npl; if (q && typeof q.r === 'string' && /^[A-Z]{4}$/.test(q.r) && !l.some((e) => e.code === q.r)) l.push({ code: q.r, name: String(q.n || '').slice(0, 12), n: Math.max(1, Math.min(8, q.c | 0)) }); } const s = JSON.stringify(l); if (s !== was) { was = s; cb(l); } }, () => { if (end) end(); }); }
 
@@ -122,7 +122,7 @@ export class Guest {
 /** looks like a Game to everything that draws; gets its news from the host and only works out its own creature itself */
 class RemoteGame {
   constructor(net, m) {
-    this.net = net; this.level = levelById(m.level); this.goal = m.goal; this.ids = m.ids; this.mine = m.dev.map((d, i) => (d === net.me ? i : -1)).filter((i) => i >= 0); this.players = m.players.map((p, i) => ({ i, score: 0, ...p })); const n = this.players.length; this.items = []; this.offer = []; this.ev = []; this.round = 1; this.phase = 'pick'; this.t = 0; this.cur = this.players.map(() => ({ x: BOX.w / 2, y: BOX.h, r: 0 })); this.hand = Array(n).fill(null); this.placed = Array(n).fill(false); this.R = null; this.result = null; this.prev = []; this.k = 0; this.buf = []; const near = !!(net.room.near && net.room.near()); this.lead = near ? 6 : 13; this.back = near ? 7 : 15; this.need = this.back - 1.5; this.ages = []; this.hold = this.easy = 0; this.low = 99;
+    this.net = net; this.level = levelById(m.level); this.goal = m.goal; this.ids = m.ids; this.mine = m.dev.map((d, i) => (d === net.me ? i : -1)).filter((i) => i >= 0); this.players = m.players.map((p, i) => ({ i, score: 0, ...p })); const n = this.players.length; this.items = []; this.offer = []; this.ev = []; this.round = 1; this.phase = 'eye'; this.say = -1; this.at = now(); this.t = 0; this.cur = this.players.map(() => ({ x: BOX.w / 2, y: BOX.h, r: 0 })); this.hand = Array(n).fill(null); this.placed = Array(n).fill(false); this.R = null; this.result = null; this.prev = []; this.k = 0; this.buf = []; const near = !!(net.room.near && net.room.near()); this.lead = near ? 6 : 13; this.back = near ? 7 : 15; this.need = this.back - 1.5; this.ages = []; this.hold = this.easy = 0; this.low = 99;
   }
   big(m) {
     const ph = this.phase; this.round = m.rd; m.pl.forEach((p, i) => Object.assign(this.players[i], { score: p[0], bot: !!p[1], name: p[2], c: p[3] })); this.items = m.it.map(([id, x, y, r, by, x2, y2]) => (x2 === undefined ? { id, x, y, r, by } : { id, x, y, r, by, x2, y2 })); this.offer = m.of.map(([id, x, y, by]) => ({ id, x, y, by })); this.placed = m.pd; this.result = m.re; this.last = m.la; this.rank = m.rk; this.say = Number.isInteger(m.sa) ? m.sa : -1; const nw = m.ph !== ph || this.fresh === undefined; this.fresh = false;
@@ -139,7 +139,7 @@ class RemoteGame {
     if (ph === 'pick' || ph === 'place') {
       this.cur.forEach((c, i) => { if (c.to && !me.includes(i)) { c.x += (c.to[0] - c.x) * .3; c.y += (c.to[1] - c.y) * .3; } }); const out = []; for (const i of me) { const c = this.cur[i], a = q[i] || {}, o = this.prev[i] || {}, id = this.hand[i]; if (ph === 'pick' ? id : this.placed[i] || !id) continue; if (ph === 'pick') pickCursor(c, a, DT); else { placeCursor(c, a, o, DT, id, this.level); this.used = this.used || usedCells(this.items); c.ok = fits(this.level, this.items, id, Math.round(c.x), Math.round(c.y), c.r, this.used); } const p = [r2(c.x), r2(c.y)]; if (a.j && !o.j) this.net.say({ t: 'b', i, k: 'j', p }); if (a.s && !o.s) this.net.say({ t: 'b', i, k: 's', p }); out.push([i, ...p]); } if (out.length && this.k % 3 === 0) this.net.quick({ t: 'c', l: out });
       // the run: my own creature starts a moment before the host's clock says so, then my keys are there in time
-    } else if (ph === 'ready' && this.R) { if (this.sync.length && me.length && this.ahead(this.hostNow()) >= 1) { this.phase = 'run'; this.t = 0; this.m = 0; this.early = true; this.ev.push({ k: 'phase', ph: 'run', round: this.round }); this.runTick(q); } } else if (ph === 'run' && this.R) this.runTick(q); else if (ph === 'score' || ph === 'eye') { for (const i of me) if ((q[i] || {}).j && !(this.prev[i] || {}).j) this.net.say({ t: 'b', i, k: 'j', p: [0, 0] }); }
+    } else if (ph === 'ready' && this.R) { if (this.sync.length && me.length && this.ahead(this.hostNow()) >= 1) { this.phase = 'run'; this.t = 0; this.m = 0; this.early = true; this.ev.push({ k: 'phase', ph: 'run', round: this.round }); this.runTick(q); } } else if (ph === 'run' && this.R) this.runTick(q); else if (ph === 'score' || ph === 'eye' || ph === 'intro') { for (const i of me) if ((q[i] || {}).j && !(this.prev[i] || {}).j) { if (ph === 'intro' && this.t > .5) (this.read = this.read || {})[i] = true; this.net.say({ t: 'b', i, k: 'j', p: [0, 0] }); } }
     for (const i of me) this.prev[i] = { ...(q[i] || {}) };
   }
   /** seconds on the host's clock, right now */

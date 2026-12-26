@@ -1,6 +1,6 @@
 // Computer players. They look for a way to the flag by trying moves ahead of time with the real rules (sim.js), then play it back.
-import { moveP, hurt, solid, DT, P, TIME } from './sim.js?v=29a5ae85';
-import { ITEMS, ITEM_IDS, cellsOf, turnsOf } from './items.js?v=29a5ae85';
+import { moveP, hurt, solid, DT, P, TIME } from './sim.js?v=6058e4e3';
+import { ITEMS, ITEM_IDS, cellsOf, turnsOf } from './items.js?v=6058e4e3';
 
 /** how far every cell is from the flag, walking round walls */
 export function field(W, noise = 0, rnd = Math.random) {
@@ -55,7 +55,7 @@ export class Bot {
   start(R) {
     this.reset(); const W = R.W, r = this.rnd; this.blind = new Set([...W.haz.filter((z) => z.by >= 0), ...W.mines, ...W.corks, ...W.bould].filter(() => r() < this.k.blind)); this.t0 = this.k.wait[0] + r() * (this.k.wait[1] - this.k.wait[0]); this.t0 = Math.round(this.t0 / DT) * DT; this.F = field(W, 1.1, r); this.go(R.P[this.i], this.t0, W);
   }
-  go(p, t, W) { this.plan = new Planner(W, p, t, { greed: this.k.greed, blind: this.blind, rnd: this.rnd, F: this.F }); this.t0 = t; this.acts = null; }
+  go(p, t, W) { this.plan = new Planner(W, p, t, { greed: this.k.greed, blind: this.blind, rnd: this.rnd, F: this.F, max: W.L.think || 26000 }); this.t0 = t; this.acts = null; }
   /** give the bot some time to think; returns true when it has a plan */
   think(ms) { if (!this.plan || this.acts) return true; if (this.plan.work(ms)) { this.acts = this.plan.path(); this.ok = this.plan.found; return true; } return false; }
   input(R) {

@@ -1,20 +1,20 @@
 // Draws a match. Reads the game (or what a host sent over the network); never changes the rules.
-import { INK, LW, TAU, use, part, solidPart, flat, line, oval, box, lite, dark } from './draw.js?v=29a5ae85';
-import { drawCreature, drawMob, drawFace, INFO, SIZE } from './art.js?v=29a5ae85';
-import { put, puff, glow, light, shade, fire, cord, box as box3 } from './gfx.js?v=29a5ae85';
-import { drawItem, still, chain, hang, beltPic, fanPic, coinPic, gunPic, GUN_AT, sizeOf } from './itemart.js?v=29a5ae85';
-import { makeStage, loadStage, stageReady, stepStage, calmStage, shock, layer, under, backThings, frontThings, water, PAL } from './stage.js?v=29a5ae85';
-import { ITEMS, cellsOf, blastAt } from './items.js?v=29a5ae85';
-import { own, jammed, tideAt, moverAt, clubAt, sawAt, bulAt, fireAt, fishAt, boltsAt, windAt, TIME } from './sim.js?v=29a5ae85';
-import { BOX } from './game.js?v=29a5ae85';
-import { field } from './bots.js?v=29a5ae85';
-import { BEFORE, textOf, loud, said, lineTime } from './eye.js?v=29a5ae85';
+import { INK, LW, TAU, use, part, solidPart, flat, line, oval, box, lite, dark } from './draw.js?v=6058e4e3';
+import { drawCreature, drawMob, drawFace, INFO, SIZE } from './art.js?v=6058e4e3';
+import { put, puff, glow, light, shade, fire, cord, box as box3 } from './gfx.js?v=6058e4e3';
+import { drawItem, still, chain, hang, beltPic, fanPic, coinPic, gunPic, GUN_AT, sizeOf } from './itemart.js?v=6058e4e3';
+import { makeStage, loadStage, stageReady, stepStage, calmStage, shock, layer, deep, backThings, frontThings, water, PAL, behind } from './stage.js?v=6058e4e3';
+import { ITEMS, cellsOf, blastAt } from './items.js?v=6058e4e3';
+import { own, jammed, tideAt, moverAt, clubAt, sawAt, bulAt, fireAt, fishAt, boltsAt, windAt, TIME } from './sim.js?v=6058e4e3';
+import { BOX } from './game.js?v=6058e4e3';
+import { field } from './bots.js?v=6058e4e3';
+import { BEFORE, textOf, loud, said, lineTime } from './eye.js?v=6058e4e3';
 
 const NIGHT = '#1c0b55', NIGHT2 = '#28136f', NIGHT3 = '#341c88', PAPER = '#fff5d9', MUTED = '#c7bdf0', PINK = '#ff2e7e';
 export const LANES = ['#19b3e6', '#ffb412', '#14d19c', '#ff5a7a', '#9d5ee8', '#8de79c', '#ff8a3d', '#fff0ae'];
 export const pcol = (i) => LANES[i % LANES.length];
 const ease = (t) => (t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t)), pop = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mixn = (a, b, t) => a + (b - a) * t;
-const WORDS = { club: 'BONK!', mine: 'BOOM!', drum: 'KABOOM!', mortar: 'KABOOM!', corks: 'CHOMP!', spikes: 'OUCH!', wire: 'OUCH!', water: 'SPLASH!', boulder: 'SQUASH!', turret: 'RATATA!', saw: 'BZZZT!', vent: 'TOASTY!', bolt: 'ZAP!', tank: 'KABOOM!', barrel: 'CHOMP!', pirhino: 'CHOMP!', gaveup: 'NOPE!', time: 'TOO SLOW!' };
+const WORDS = { club: 'BONK!', mine: 'BOOM!', drum: 'KABOOM!', mortar: 'KABOOM!', corks: 'CHOMP!', spikes: 'OUCH!', wire: 'OUCH!', water: 'SPLASH!', boulder: 'SQUASH!', turret: 'RATATA!', saw: 'BZZZT!', vent: 'TOASTY!', bolt: 'ZAP!', tank: 'KABOOM!', barrel: 'CHOMP!', pirhino: 'CHOMP!', gaveup: 'NOPE!', time: 'TOO SLOW!', signal: 'CLONK!', track: 'BUMP!', tile: 'BONK!', engine: 'TOASTY!' };
 const quick = (k, dt) => 1 - Math.exp(-dt * k);
 const CYCLE = { glama: 2.3, norkleian: 2.0, hakopper: 2.6, crabbit: 1.9, dodillo: 1.9, crassus: 2.0, scrumbling: 1.9, arachey: 2.2 };
 let c;
@@ -45,6 +45,7 @@ export class View {
     if (o.demo) {                                                  // behind the title: close to whoever is in front, in the upper part of the picture
       const l = R ? R.P.filter((p) => p && p.st === 0).sort((a, b) => this.ahead(b) - this.ahead(a)) : [], f = l.filter((p) => Math.abs(p.x - l[0].x) < 9 && Math.abs(p.y - l[0].y) < 6).slice(0, 3), m = (k) => f.reduce((a, p) => a + p[k], 0) / f.length; s = Math.max(W / 27, H / 20, all); const vw = W / s / 2, vh = H / s / 2;
       if (f.length) { q.hx = m('x') + 1.5; q.hy = m('y') - .7; } else if (q.hx === undefined) { q.hx = L.w * .3; q.hy = L.h * .5; } x = clamp(q.hx, vw - .3, L.w + .3 - vw); y = Math.max(q.hy + H * (o.under ? (H < 640 ? -.30 : -.23) : .15) / s, vh - (o.under ? 9 : 3.6)); y = Math.min(y, Math.max(vh - 3.6, L.h + H * (o.under ? .02 : .24) / s - vh)); sp = G.phase === 'run' ? 1.7 : 3.4;
+    } else if (!o.bare && (G.phase === 'intro' || G.phase === 'eye')) { const b = this.introBox(G); s = b.s; x = L.w / 2; y = L.h / 2 + (H / 2 - b.my) / s; sp = G.phase === 'eye' ? 99 : 6;
     } else if (o.cam) { x = o.cam[0]; y = o.cam[1]; s = o.cam[2] ? W / o.cam[2] : all; } else if (q.i >= 0 && !q.map && !o.bare) {
       let tx = null, ty = 0, z = this.zoom(q); const eh = H - top - pad;
       if (on) {
@@ -80,7 +81,7 @@ export class View {
     if (!this.level) this.setLevel(G.level);
     const P = PAL[this.level.area], S = this.sc;
     for (const e of ev) switch (e.k) {
-      case 'phase': if (e.ph === 'eye' || e.ph === 'pick' || e.ph === 'place') { this.rags = []; this.bits = []; if (S) calmStage(S); } if (e.ph === 'ready') { this.vis = []; this.rags = []; this.bits = []; if (S) { S.sq = {}; S.fx = {}; } } break;
+      case 'phase': if (e.ph === 'eye' || e.ph === 'intro' || e.ph === 'pick' || e.ph === 'place') { this.rags = []; this.bits = []; if (S) calmStage(S); } if (e.ph === 'ready') { this.vis = []; this.rags = []; this.bits = []; if (S) { S.sq = {}; S.fx = {}; } } break;
       case 'jump': this.puff(e.x, e.y, 5, P.dust, 1.6, .13); break;
       case 'wjump': this.puff(e.x, e.y, 6, P.dust, 2, .13); break;
       case 'climb': this.puff(e.x, e.y, 3, P.dust, 1.5, .11); for (let i = 0; i < 3; i++) this.add({ x: e.x, y: e.y - Math.random() * .4, vx: -e.d * (1 + Math.random() * 2), vy: 1 - Math.random() * 2, g: 22, r: .05, k: 'chip', col: P.chip, vr: 8, life: .5 }); break;
@@ -104,12 +105,17 @@ export class View {
       case 'sink': case 'splash': this.splash(e.x, e.y); break;
       case 'slam': this.jolt(.55, e.x, e.y); this.puff(e.x - .9, e.y, 8, P.dust, 3.4, .25); this.puff(e.x + .9, e.y, 8, P.dust, 3.4, .25); break;
       case 'bolt': { const [x, y, w] = e.b; this.jolt(.5, x + w / 2, y); if (this.near(x + w / 2, y, 0)) this.flash = 1; (this.bolts = this.bolts || []).push({ x, y, w, t: 0, s: Math.random() * 99 }); shock(S, x + w / 2, y, 2); for (let i = 0; i < 14; i++) this.add({ x: x + Math.random() * w, y, vx: (Math.random() - .5) * 5, vy: -Math.random() * 7, g: 14, k: 'spark', r: .09, col: '#fff3a0', life: .5 }); break; }
+      case 'strike': break;
+      case 'dive': this.word('DIVE!', 21.5, 9.9, '#ff6a78', 1.5); break;
+      case 'rise': for (let i = 0; i < 16; i++) this.add({ x: 10 + Math.random() * 23, y: 17.7, vx: (Math.random() - .5) * 2, vy: -1 - Math.random() * 3, g: 6, r: .12 + Math.random() * .16, k: 'dust', col: '#e8fbff', life: .7 + Math.random() * .5 }); break;
+      case 'tile': this.puff(e.x, e.y, 4, '#ffe0cf', 2, .13); for (let i = 0; i < 7; i++) this.add({ x: e.x, y: e.y - .1, vx: (Math.random() - .5) * 7, vy: -2 - Math.random() * 4, g: 24, r: .09, k: 'chip', col: '#d9684a', vr: 9, life: .6 }); break;
+      case 'engine': this.jolt(.7, e.x, e.y); shock(S, e.x, e.y, 5); break;
       case 'corksoff': this.puff(e.x, e.y - .6, 9, '#4fbf4a', 3, .13); break;
       case 'chomp': this.jolt(.15, e.x, e.y); break;
       case 'flag': { for (let i = 0; i < 34; i++) this.add({ x: e.x, y: e.y - .8, vx: (Math.random() - .5) * 11, vy: -5 - Math.random() * 9, g: 16, r: .09 + Math.random() * .06, k: 'conf', col: LANES[i % 8], vr: (Math.random() - .5) * 16, life: 1.5 + Math.random(), drag: .9 }); this.word(['1st!', '2nd!', '3rd!'][e.n - 1] || e.n + 'th!', e.x, e.y - 1.9, pcol(e.i), 1.1); break; }
       case 'ko': {
         const p = G.players[e.i], wet = e.why === 'water', me = this.mine.includes(e.i); this.jolt(me ? .4 : .15, e.x, e.y); if (e.why !== 'fall' && !p.bot) this.word(WORDS[e.why] || 'OOF!', clamp(e.x, 1.5, this.level.w - 1.5), Math.max(1.5, e.y - 1.7), e.why === 'gaveup' ? PAPER : '#ffd23a', me ? 1.1 : .72); if (wet) this.splash(e.x, tideAt(G.R.W, G.R.t)); this.add({ x: e.x, y: e.y - .6, k: 'star', r: .9, life: .3, col: '#fff' });
-        this.rags.push({ id: p.c, i: e.i, x: e.x, y: Math.min(e.y, this.level.h + 1), vx: clamp(e.vx * .5, -6, 6) + (Math.random() - .5) * 5, vy: e.why === 'fall' ? -16 : wet ? -6 : -12.5, rot: 0, vr: (Math.random() < .5 ? -1 : 1) * (6 + Math.random() * 6), t: 0, white: e.why === 'gaveup', f: this.v(e.i).f || 1, zap: e.why === 'bolt', burnt: e.why === 'vent' }); break;
+        this.rags.push({ id: p.c, i: e.i, x: e.x, y: Math.min(e.y, this.level.h + 1), vx: clamp(e.vx * .5, -6, 6) + (Math.random() - .5) * 5, vy: e.why === 'fall' ? -16 : wet ? -6 : -12.5, rot: 0, vr: (Math.random() < .5 ? -1 : 1) * (6 + Math.random() * 6), t: 0, white: e.why === 'gaveup', f: this.v(e.i).f || 1, zap: e.why === 'bolt', burnt: e.why === 'vent' || e.why === 'engine' }); break;
       }
       case 'put': { const [w, h] = sizeOf(e.id, e.r); this.puff(e.x + w / 2, e.y + h, 9, PAPER, 3, .16); (this.fresh = this.fresh || new Map()).set(e.x + ',' + e.y, this.time); break; }
       default:
@@ -122,11 +128,11 @@ export class View {
   frame(G, dt, o = {}) {
     c = this.c; use(c); this.time += dt; if (this.level !== G.level || !this.sc) this.setLevel(G.level); const S = this.sc, L = this.level, W = this.W, H = this.H, R = (G.phase === 'run' || G.phase === 'ready' || G.phase === 'score') ? G.R : null, t = (this.rt = R ? R.t : this.time), whole = o.demo || o.bare || o.cam; this.mine = o.mine || []; this.R = R; this.pad = o.pad || 0;
     if (R && this.FR !== R && !whole) { this.FR = R; this.F = field(R.W); this.F0 = this.F(L.start[0] + L.start[2] / 2, L.start[1] - .5); for (const v of this.vis) if (v) v.go = 0; }
-    this.layout(whole || (this.mine.length > 1 && ['eye', 'pick', 'score', 'end'].includes(G.phase)) ? [] : this.mine); for (const q of this.panes) { if (!q.cam && q.i >= 0) q.cam = { x: L.w / 2, y: L.h / 2, s: this.whole(q, 40) }; this.camera(G, q, dt, o); }
+    this.layout(whole || (this.mine.length > 1 && ['eye', 'intro', 'pick', 'score', 'end'].includes(G.phase)) ? [] : this.mine); for (const q of this.panes) { if (!q.cam && q.i >= 0) q.cam = { x: L.w / 2, y: L.h / 2, s: this.whole(q, 40) }; this.camera(G, q, dt, o); }
     c.setTransform(this.d, 0, 0, this.d, 0, 0); c.imageSmoothingQuality = 'medium'; if (!stageReady(L.id)) { c.fillStyle = NIGHT; c.fillRect(0, 0, W, H); } this.update(G, R, t, dt, o); for (const q of this.panes) { this.q = q; this.scene(G, R, t, q, o); } this.q = this.panes[0];
     if (this.panes.length > 1) { c.fillStyle = NIGHT; for (const q of this.panes) { if (q.x) c.fillRect(q.x - 2, q.y, 4, q.h); if (q.y) c.fillRect(q.x, q.y - 2, q.w, 4); } }
     if (this.flash > 0) { c.fillStyle = `rgba(255,255,255,${this.flash * .16})`; c.fillRect(0, 0, W, H); this.flash -= dt * 5; }
-    if (G.phase === 'pick') this.crate(G, o); if (G.phase === 'score' || G.phase === 'end') this.race(G, dt, o); else if (!o.demo && !o.bare) { if (R) this.strip(G, R, dt, o); else this.hud(G, o); } if (G.phase === 'ready' && !o.demo && !o.bare) this.count(G); if (o.hint) this.hint(o.hint); if (G.phase !== 'end') this.rain = null; if (!o.demo && !o.bare) this.eye(G, dt, o);
+    if (G.phase === 'pick') this.crate(G, o); if (G.phase === 'score' || G.phase === 'end') this.race(G, dt, o); else if (!o.demo && !o.bare && G.phase !== 'eye') { if (G.phase === 'intro') this.intro(G, o); else { const q = this.panes[0], on = q && q.map && this.panes.length < 2 && G.phase !== 'pick'; this.lb = clamp((this.lb || 0) + (on ? dt * 3 : -dt * 7), 0, 1); if (this.lb > .4) this.labels(q.cam, (this.lb - .4) / .6, G.phase === 'place' ? 100 : this.W < 760 ? 54 : 50); if (R) this.strip(G, R, dt, o); else this.hud(G, o); } } if ((G.phase === 'ready' || (G.phase === 'run' && R && R.t < 3.4)) && !o.demo && !o.bare) this.count(G, R); if (o.hint) this.hint(o.hint); if (G.phase !== 'end') this.rain = null; if (!o.demo && !o.bare) this.eye(G, dt, o);
   }
   /** the match opens: everything gets dark, one round yellow light, and his line under it. Then the dark goes away and the match is there */
   eye(G, dt, o) {
@@ -141,7 +147,7 @@ export class View {
   /** what one window shows. (0, 0) is its upper left corner */
   scene(G, R, t, q, o) {
     const S = this.sc, L = this.level, Q = R && R.W, W = q.w, H = q.h, sh = o.calm ? 0 : (q.shake || 0) ** 2 * 11, k = { x: q.cam.x - ((Math.random() - .5) * sh) / q.cam.s, y: q.cam.y - ((Math.random() - .5) * sh) / q.cam.s, s: q.cam.s }; c.save(); if (this.panes.length > 1) { c.beginPath(); c.rect(q.x, q.y, W, H); c.clip(); c.translate(q.x, q.y); }
-    light(S.P.tint); layer(c, S, 'far', k, W, H); layer(c, S, 'mid', k, W, H); layer(c, S, 'main', k, W, H); under(c, S, k, W, H);
+    light(S.P.tint); if (!layer(c, S, 'far', k, W, H)) { c.fillStyle = S.P.dust; c.fillRect(0, 0, W, H); } layer(c, S, 'mid', k, W, H); S.now = this.rt; behind(c, S, Q, t, k, W, H); layer(c, S, 'main', k, W, H); deep(c, S, k, W, H);
     const world = () => { c.save(); c.translate(W / 2, H / 2); c.scale(k.s, k.s); c.translate(-k.x, -k.y); };
     world(); put(c, 'flag' + (Math.floor(this.time * 9) & 7), L.goal[0] + .5, L.goal[1]); backThings(c, S, Q, t); this.items(G, R, t); if (R) this.players(G, R, o, t); this.over(G, R, t); this.ragdolls(); water(c, S, Q, t, R); if (Q) this.leaps(Q, t); c.restore();
     world(); frontThings(c, S, Q, t); this.particles(); if (R) this.weather(R, t); if (G.phase === 'place') this.ghosts(G, o); if (!o.demo) this.sayings(); c.restore(); light(null);
@@ -198,7 +204,7 @@ export class View {
       if (it.id === 'mud') { c.save(); c.beginPath(); c.rect(it.x - .4, it.y + .93, 2.8, .5); c.clip(); put(c, 'mud', it.x, it.y); c.restore(); }
     });
   }
-  leaps(W, t) { for (const z of W.haz) if (z.k === 'fish' && z.by < 0 && !(t < W.honk + 5)) { const q = fishAt(z, t); if (q) { const u = q[2]; c.save(); c.beginPath(); c.rect(q[0] - 3, -9, 6, tideAt(W, t) + 9.12); c.clip(); c.translate(q[0], q[1]); c.rotate(u < .5 ? -1.2 + u * .9 : -.75 + (u - .5) * 4.2); c.scale(.86, .86); c.translate(0, .55); drawMob(c, 'pirhino', { st: u > .15 && u < .8 ? 'jump' : 'run', t }); c.restore(); if (u < .04 || u > .96) this.splash(q[0], tideAt(W, t)); } } }
+  leaps(W, t) { for (const z of W.haz) if (z.k === 'fish' && z.by < 0 && !(t < W.honk + 5)) { const q = fishAt(z, t); if (q) { const u = q[2]; c.save(); c.beginPath(); c.rect(q[0] - 3, -9, 6, tideAt(W, t) + 9.12); c.clip(); c.translate(q[0], q[1]); c.rotate(u < .5 ? -1.2 + u * .9 : -.75 + (u - .5) * 4.2); c.scale(.86, .86); c.translate(0, .55); drawMob(c, 'pirhino', { st: u > .15 && u < .8 ? 'jump' : 'run', t }); c.restore(); if (t > 0 && (u < .04 || u > .96)) this.splash(q[0], tideAt(W, t)); } } }
   players(G, R, o, t) {
     const own = (i) => (this.mine.includes(i) ? 1 : 0), l = R.P.filter((p) => p && p.st !== 2 && !(p.cn > 0)).sort((a, b) => own(a.i) - own(b.i) || a.y - b.y || a.i - b.i);
     for (const p of l) {
@@ -303,7 +309,35 @@ export class View {
   }
   /** the ones who are out pop up at the lower edge and shout */
   crowd(G, dt) { if (!this.cheers || !this.cheers.length) return; const W = this.W, H = this.H, r = Math.min(34, H * .06); for (const q of this.cheers) { q.t += dt; const u = q.t / 1.3; if (u > 1) continue; const p = G.players[q.i], x = W * (.5 + (q.i - (G.players.length - 1) / 2) * .085), y = H - this.pad - r * .9 + (1 - pop(Math.min(1, u * 4))) * r * 2.4 + (u > .8 ? (u - .8) * r * 12 : 0); if (!q.at) this.face(p.c, x, y, r, pcol(q.i)); c.save(); c.translate(x, y - r * 1.75 - u * 14); c.rotate((q.i % 2 ? 1 : -1) * .1); this.txt(q.s, 0, 0, r * .95, q.w ? '#ff9db8' : '#ffd23a', { st: 6 }); c.restore(); } this.cheers = this.cheers.filter((q) => q.t < 1.3); }
-  count(G) { const u = G.t, W = this.W, H = this.H; const s = u < 1.25 ? 'Ready' : 'Go!'; const k = u < 1.25 ? pop(Math.min(1, u * 3)) : pop(Math.min(1, (u - 1.25) * 6)) * (u > 1.75 ? Math.max(0, (1.95 - u) * 5) : 1); c.save(); c.translate(W / 2, H * .36); c.scale(k, k); this.txt(s, 0, 0, Math.min(130, W * .17), s === 'Go!' ? '#ffd23a' : PAPER, { st: 20 }); c.restore(); if (u < 1.4 && G.round < 3) { const f = Math.min(24, Math.max(14, W * .034)), y = H * .36 + Math.min(100, W * .13); this.txt(this.level.says, W / 2, y, f, PAPER, { f: 'b', st: 6 }); this.txt(this.level.tip, W / 2, y + f * 1.55, f, '#ffd23a', { f: 'b', st: 6 }); } }
+  /** words in rows that fit into a width */
+  rows(s, size, max) { const l = []; let q = ''; for (const w of s.split(' ')) { if (q && this.textW(q + ' ' + w, size, 'b') > max) { l.push(q); q = w; } else q = q ? q + ' ' + w : w; } l.push(q); return l; }
+  /** before the first round: where the map and the words under it go */
+  introBox() {
+    const L = this.level, W = this.W, H = this.H, key = L.id + W + 'x' + H; if (this.ib && this.ib.key === key) return this.ib; const low = H < 480, w = Math.min(W - 24, 780), f = low ? 15 : clamp(W * .042, 16.5, 21), n = low ? 30 : clamp(W * .1, 38, 54), pad = low ? 11 : 17, A = this.rows(L.says, f, w - pad * 2 - 8), B = this.rows(L.tip, f, w - pad * 2 - 8);
+    const h = pad * 1.7 + n + (A.length + B.length) * f * 1.36 + f * .35 + (low ? 0 : f * 1.7), s = Math.min(W / (L.w + 1), (H - h - 26) / (L.h + .4)), mh = L.h * s, g = Math.max(0, (H - mh - h - 26) / 2);
+    return (this.ib = { key, w, h, f, n, pad, A, B, low, s, my: g + mh / 2, x: (W - w) / 2, y: Math.min(H - h - 12, g + mh + 12) });
+  }
+  intro(G, o) {
+    const b = this.introBox(), W = this.W, u = ease(clamp((G.t - .12) * 3.2, 0, 1)), k = { x: this.panes[0].cam.x, y: this.panes[0].cam.y, s: this.panes[0].cam.s }, L = this.level; c.save(); c.globalAlpha = u; c.translate(0, (1 - u) * 26);
+    c.beginPath(); c.roundRect(b.x, b.y, b.w, b.h, 20); c.fillStyle = 'rgba(28,11,85,.94)'; c.fill(); c.lineWidth = 3; c.strokeStyle = NIGHT3; c.stroke(); let y = b.y + b.pad + b.n * .46; this.txt(L.name, W / 2, y, this.fit(L.name, b.n, b.w - 30), PAPER); y += b.n * .5 + b.f * .92; for (const s of b.A) { this.txt(s, W / 2, y, b.f, PAPER, { f: 'b' }); y += b.f * 1.36; } y += b.f * .35; for (const s of b.B) { this.txt(s, W / 2, y, b.f, '#ffd23a', { f: 'b' }); y += b.f * 1.36; }
+    const got = this.mine.length && this.mine.every((i) => G.read && G.read[i]); if (o.skip && !b.low && G.t > .5) this.txt(got ? 'Waiting for the others' : o.skip.replace('skip', 'start'), W / 2, y + b.f * .42, b.f * .82, MUTED, { f: 'b' }); c.restore();
+    this.labels(k, ease(clamp((G.t - .5) * 3, 0, 1)));
+  }
+  /** little signs that say what does what. None of them covers another one. On the intro, and whenever somebody opens the map */
+  labels(k, v, top = 0) {
+    if (v <= 0) return; const W = this.W, f = clamp(W * .03, 12, 16), at = []; c.save(); c.globalAlpha = v;
+    for (const [mx, my, s] of this.level.marks || []) {
+      const X = W / 2 + (mx - k.x) * k.s, Y = this.H / 2 + (my - k.y) * k.s, w = this.textW(s, f, 'b') + f * 1.5, h = f * 1.8, up = h * .5 + f * 1.05, side = (v) => clamp(X + v, w / 2 + 6, W - w / 2 - 6); let best = null;
+      for (const [dx, dy] of [[0, -up], [0, -up - h - 6], [-w * .6, -up], [w * .6, -up], [0, -up - 2 * h - 12], [-w * .6, -up - h - 6], [w * .6, -up - h - 6], [-w * .75, -h * .2], [w * .75, -h * .2], [0, up + f], [-w * .75, up], [w * .75, up]]) {
+        const x = side(dx), q = Y + dy, out = Math.max(0, h / 2 + 6 + top - q) * 3, over = at.reduce((n, e) => n + Math.max(0, (e[2] + w) / 2 + 5 - Math.abs(e[0] - x)) * Math.max(0, h + 4 - Math.abs(e[1] - q)), 0), bad = out + over; if (!best || bad < best[2] - .5) best = [x, q, bad]; if (!bad) break;
+      }
+      const x = best[0], q = Math.max(best[1], h / 2 + 6 + top);
+      c.beginPath(); c.moveTo(X, Y); c.lineTo(clamp(X - f * .5, x - w / 2 + f * .7, x + w / 2 - f * 1.4), q); c.lineTo(clamp(X + f * .5, x - w / 2 + f * 1.4, x + w / 2 - f * .7), q); c.closePath(); c.fillStyle = '#ffd23a'; c.fill(); at.push([x, q, w, s, h]); }
+    for (const [x, q, w, s, h] of at) { c.beginPath(); c.roundRect(x - w / 2, q - h / 2, w, h, h / 2); c.fillStyle = '#ffd23a'; c.fill(); this.txt(s, x, q + 1, f, NIGHT, { f: 'b' }); } c.restore();
+  }
+  count(G, R) {
+    if (G.round < 3) { const v = G.phase === 'ready' ? clamp(G.t * 4, 0, 1) : clamp((3.4 - R.t) * 2.5, 0, 1), W = this.W, f = clamp(W * .036, 14, 19), l = this.rows(this.level.says, f, Math.min(W - 60, 720)), w = Math.max(...l.map((s) => this.textW(s, f, 'b'))) + f * 2.2, h = l.length * f * 1.35 + f * .9, y = W < 760 ? 106 : 62; c.save(); c.globalAlpha = v; c.beginPath(); c.roundRect((W - w) / 2, y, w, h, Math.min(h / 2, 18)); c.fillStyle = 'rgba(28,11,85,.88)'; c.fill(); l.forEach((s, i) => this.txt(s, W / 2, y + f * .45 + f * 1.35 * (i + .5) + 1, f, PAPER, { f: 'b' })); c.restore(); } if (G.phase !== 'ready') return;
+    const u = G.t, W = this.W, H = this.H; const s = u < 1.25 ? 'Ready' : 'Go!'; const k = u < 1.25 ? pop(Math.min(1, u * 3)) : pop(Math.min(1, (u - 1.25) * 6)) * (u > 1.75 ? Math.max(0, (1.95 - u) * 5) : 1); c.save(); c.translate(W / 2, H * .36); c.scale(k, k); this.txt(s, 0, 0, Math.min(130, W * .17), s === 'Go!' ? '#ffd23a' : PAPER, { st: 20 }); c.restore(); }
 
   // ---------------------------------------------------------------- points: a race along lanes
   race(G, dt, o) {
@@ -329,7 +363,7 @@ export class View {
 const SEEN = { club: [.1, .1, 1.75, 2.3], barrel: [0, -.75, 1, 1], vent: [0, -.7, 1, 1], corks: [-.2, 0, 1.2, 1], bridge: [0, -.1, 4, .7], bomb: [.05, -.3, .95, .9], bigbomb: [-.18, -.72, 1.18, 1.14], turret: [0, 0, 1.3, 1], shiny: [.1, .1, .9, .95], mine: [0, .3, 1, 1], hole: [-.1, .3, 1.1, 1.05], mud: [0, .5, 2, 1.1] };        // what can be seen of some things is not the size of their cells
 /** words in two rows of about the same length */
 const halves = (s) => { const w = s.split(' '); let o = [s], m = 1e9; for (let i = 1; i < w.length; i++) { const p = [w.slice(0, i).join(' '), w.slice(i).join(' ')], d = Math.max(p[0].length, p[1].length); if (d < m) { m = d; o = p; } } return o; };
-const OUT = { fall: 'Fell off', water: 'Went for a swim', pirhino: 'Eaten by a Pirhino', barrel: 'Eaten by a Pirhino', corks: 'Bitten by a bush', spikes: 'Sat on the spikes', wire: 'Stuck in the wire', turret: 'Shot by the sentry gun', club: 'Hit by the club', saw: 'Sawn', vent: 'Well done', mine: 'Found the mine', drum: 'Blown up', mortar: 'Blown up', boulder: 'Squashed by Bolf', bolt: 'Struck by lightning', tank: 'Hit by the tank', gaveup: 'Gave up', time: 'Ran out of time' };
+const OUT = { track: 'Fell off the train', tile: 'Hit by a roof tile', engine: 'Too close to the engine', fall: 'Fell off', water: 'Went for a swim', pirhino: 'Eaten by a Pirhino', barrel: 'Eaten by a Pirhino', corks: 'Bitten by a bush', spikes: 'Sat on the spikes', wire: 'Stuck in the wire', turret: 'Shot by the sentry gun', club: 'Hit by the club', saw: 'Sawn', vent: 'Well done', mine: 'Found the mine', drum: 'Blown up', mortar: 'Blown up', boulder: 'Squashed by Bolf', bolt: 'Struck by lightning', tank: 'Hit by the tank', gaveup: 'Gave up', time: 'Ran out of time' };
 const star = (x, y, r, col, st) => { if (r <= 0) return; c.beginPath(); for (let i = 0; i < 10; i++) { const a = (i * Math.PI) / 5 - Math.PI / 2, q = i % 2 ? r * .48 : r; i ? c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q) : c.moveTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fillStyle = col; c.fill(); if (st) { c.lineWidth = LW; c.strokeStyle = st; c.stroke(); } };
 const rng = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const dtOf = (V) => { const n = V.time - (V.ct || V.time); V.ct = V.time; return Math.min(.1, n); };

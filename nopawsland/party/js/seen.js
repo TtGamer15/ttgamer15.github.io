@@ -9,11 +9,12 @@ function tell() {
   if (seen.t || seen.r || seen.b || seen.l) { s.setProperty('--vw', seen.w + 'px'); s.setProperty('--vh', seen.h + 'px'); } else { s.removeProperty('--vw'); s.removeProperty('--vh'); }
   if (glass) s.setProperty('--b', (seen.b ? 6 : seen.h > seen.w ? 18 : 6) + 'px');                    // a bit of room for the bar at the lower edge of a phone
   root.classList.toggle('phone', seen.w <= 620 || (seen.h <= 520 && seen.w > seen.h)); for (const n of [1020, 760, 700, 560, 440]) root.classList.toggle('w' + n, seen.w <= n);
-  root.classList.toggle('low', seen.h <= 520 && seen.w > seen.h); root.classList.toggle('flat', seen.w > 760 && seen.h <= 800);
+  root.classList.toggle('low', seen.h <= 520 && seen.w > seen.h); root.classList.toggle('flat', seen.w > 760 && seen.h <= 1000); root.classList.toggle('short', seen.w > 760 && seen.h <= 800 && seen.h > 520);
   for (const f of todo) f();
 }
 export function look() {
-  tell(); addEventListener('resize', tell); if (!glass || !window.IntersectionObserver || window.parent === window) return;
+  tell(); addEventListener('resize', tell); const z = window.visualViewport, big = () => root.classList.toggle('enlarged', z.scale > 1.02); if (z) { z.addEventListener('resize', big); big(); }      // an enlarged page can always be made small again
+  if (!glass || !window.IntersectionObserver || window.parent === window) return;
   const e = document.createElement('div'); e.setAttribute('aria-hidden', 'true'); e.style.cssText = 'position:fixed;inset:0;pointer-events:none;opacity:0;z-index:-1'; document.body.append(e); let io = null, last = '', n = 0;
   const see = (l) => {
     const q = l[l.length - 1], a = q.boundingClientRect, b = q.intersectionRect; if (!q.isIntersecting || b.width < 240 || b.height < 240) return;
