@@ -250,8 +250,8 @@ dialog[open]{animation:pop .22s ease-out}
 
 <script src="geo.js?v=2"></script>
 <script src="data.js?v=2"></script>
-<script src="world.js?v=4"></script>
-<script src="map.js?v=3"></script>
+<script src="world.js?v=5"></script>
+<script src="map.js?v=4"></script>
 <script>
 (() => {
   const D = window.GRIMTIDE, W = window.WORLD, M = window.MAP;
@@ -319,7 +319,7 @@ dialog[open]{animation:pop .22s ease-out}
     <p class="lead">${esc(D.island.intro)}</p>
     <p class="lead">${tally()}</p>
     <p class="soft">Tap an area on the map, or pick one below.</p>
-    <button class="worldcard" data-area="world"><img src="img/world/card.webp" alt="" width="840" height="420"><span><b>See the whole map</b><small>Zoom out to 12 more islands and the mainland.</small></span></button>
+    <button class="worldcard" data-area="world"><img src="img/world/card.webp?v=2" alt="" width="840" height="420"><span><b>See the whole map</b><small>Zoom out to see how far away the rest of the world is.</small></span></button>
     <a class="partycard" href="../party/"><img src="img/party.webp" alt="Creatures racing over a broken ship full of traps" width="960" height="403"><span><span><b>No Paw's Land Party</b><small>Build a silly obstacle course, then race your friends through it.</small></span><em>Play</em></span></a>
     <a class="quizcard" href="quiz.html"><span><b>Take the creature quiz</b><small>You get a name, you match the details.</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
     <h3>Areas</h3>
@@ -355,7 +355,7 @@ dialog[open]{animation:pop .22s ease-out}
   const worldPane = (id) => `${worldBand}
       <button class="back" data-area="${id === 'world' ? '' : 'world'}">${icon.back}${id === 'world' ? 'Grimtide Island' : 'Whole map'}</button>
       <h2>${id === 'world' ? 'The whole map' : id === 'isles' ? 'The islands' : 'The mainland'}</h2>
-      <p class="lead">${id === 'world' ? 'Grimtide is the island on the far left. There are 12 more islands behind it, and the last one almost touches the mainland.' : id === 'isles' ? 'They\u2019re all jungle or swamp, and some have a small patch of desert. A lot of the creatures from Grimtide live here too.' : 'Everything is bigger over here: a harbor, a whole city, and the front line of the war right behind it.'}</p>
+      <p class="lead">${id === 'world' ? 'Grimtide is the little island on the far left, all alone and a very long way out. The other 12 islands lie much closer to the mainland, and the last one almost touches it.' : id === 'isles' ? 'They\u2019re all jungle or swamp, and some have a small patch of desert. A lot of the creatures from Grimtide live here too.' : 'Everything is bigger over here: a harbor, a whole city, and the front line of the war right behind it.'}</p>
       ${id !== 'isles' ? `${id === 'world' ? '<h3>Islands</h3><ul class="areas">' + zoneRow('', `${Object.keys(D.creatures).length} creatures found`) + `<li><button data-area="isles"><i style="background:linear-gradient(135deg,var(--jungle) 50%,var(--swamp) 50%)"></i><span><b>12 more islands</b><small>Jungle and swamp</small></span></button></li></ul><h3>Mainland</h3>` : ''}<ul class="areas">${mainRows()}</ul>` : `<ul class="areas" style="margin-top:16px">${isleRows()}</ul>`}
       ${foot}`;
   const zonePane = (z) => { const a = Z[z], places = Object.keys(W.places).filter((k) => W.places[k].area === z); return `

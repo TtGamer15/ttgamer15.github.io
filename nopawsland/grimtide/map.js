@@ -20,7 +20,7 @@ window.MAP = (() => {
   const gbox = (d) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); gsvg.appendChild(p); const b = p.getBBox(); p.remove(); return [b.x + GX, b.y + GY, b.width, b.height]; };
   const GBOX = { island: gbox(G.coast), beaches: gbox(G.beach) }; for (const k in G.regions) GBOX[k] = gbox(G.regions[k]); gsvg.remove();
   const isle = (z) => /^i\d+$/.test(z), ISLES = Object.keys(O.isles), AREAS = Object.keys(W.zones).filter((z) => !isle(z));
-  const ISLEBOX = [420, 200, 780, 1010], MAINBOX = [1230, 0, 970, 1400], WORLDBOX = [0, 0, O.w, O.h];
+  const EAST = O.w - 2200, ISLEBOX = [420 + EAST, 200, 780, 1010], MAINBOX = [1230 + EAST, 0, 970, 1400], WORLDBOX = [0, 0, O.w, O.h];
   const PLACE = {}; for (const [id, p] of Object.entries(D.places)) PLACE[id] = { ...p, x: p.x + GX, y: p.y + GY, home: 1 }; for (const [id, p] of Object.entries(W.places)) PLACE[id] = p;
 
   // ---------- state ----------
@@ -30,9 +30,9 @@ window.MAP = (() => {
   const inWorld = () => cam.s < s0 * .6 || (cam.x > 520 && S.area !== '');
 
   // ---------- pictures: a plain one of everything first, the details when you get closer ----------
-  const url = window.PIC || ((n) => `img/${n}.webp`);
+  const url = window.PIC || ((n) => `img/${n}.webp?v=5`);
   const pic = (src) => { const i = new Image(), u = url('world/' + src); if (!u) return i; i.decoding = 'async'; i.onload = () => { i.ok = performance.now(); draw(); }; i.src = u; return i; };
-  const far = pic('far'), T = {}, get = (src) => (T[src] && T[src].src ? T[src] : (T[src] = pic(src)));
+  const OWN = new Set(O.own), far = pic('far'), T = {}, get = (src) => (T[src] && T[src].src ? T[src] : (T[src] = pic(src)));
   let busy = false;                                                       // a picture is still fading in
   const show = (src, r, a, view) => { if (r[0] > view[2] || r[1] > view[3] || r[0] + r[2] < view[0] || r[1] + r[3] < view[1]) return; const t = get(src); if (!t.ok) return; const f = calm ? 1 : clamp((performance.now() - t.ok) / 260, 0, 1); if (f < 1) busy = true; c.globalAlpha = a * f; c.drawImage(t, ...r); c.globalAlpha = 1; };
 
@@ -47,20 +47,21 @@ window.MAP = (() => {
     dirty = false; busy = false; const dt = Math.min(50, now - last); last = now; const s = cam.s, k = s * dpr, X0 = cam.x - vw / 2 / s, Y0 = cam.y - vh / 2 / s, view = [X0, Y0, X0 + vw / s, Y0 + vh / s];
     const hs = lights(), w1 = hs ? 1 : 0, o1 = S.area === 'robots' ? 1 : 0; if (hs) lit = hs; dim = ease(dim, w1, dt); odd = ease(odd, o1, dt); if (dim !== w1 || odd !== o1) busy = true;
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = COL.night; c.fillRect(0, 0, cv.width, cv.height); c.imageSmoothingQuality = 'high'; c.setTransform(k, 0, 0, k, (vw / 2 - cam.x * s) * dpr, (vh / 2 - cam.y * s) * dpr);
-    c.fillStyle = COL.sea; c.fillRect(...O.far); c.save(); c.beginPath(); c.rect(...O.far); c.clip();
-    if (far.ok) c.drawImage(far, ...O.far);                              // it goes on past every edge, so that no window shows an end
-    const out = Math.max(-Y0, view[3] - O.h, view[2] - O.w, -66 - X0, 0), a = clamp((s - .5) / .3, 0, 1) * clamp(1 - out / 50, 0, 1);   // far away the map stays plain, and so does everything past the edge
-    if (a > 0) { for (let j = 0; j < 5; j++) for (let i = 0; i < 8; i++) show(`t/${i}${j}`, [i * 275, j * 280, 275, 280], a, view); if (X0 < 0) for (let j = 0; j < 5; j++) { const t = T[`t/0${j}`]; if (t && t.ok) { c.globalAlpha = a; c.drawImage(t, 0, 0, t.width * .24, t.height, -66, j * 280, 66.2, 280); c.globalAlpha = 1; } } }   // west of the first pictures there is only sea
+    c.fillStyle = COL.sea; c.fillRect(...O.out); c.save(); c.beginPath(); c.rect(...O.out); c.clip();
+    if (X0 < O.far[0] || Y0 < O.far[1] || view[2] > O.far[0] + O.far[2] || view[3] > O.far[1] + O.far[3]) { const t = get('out'); if (t.ok) c.drawImage(t, ...O.out); }   // it goes on past every edge, so that no window shows an end
+    if (far.ok) c.drawImage(far, ...O.far);
+    const out = Math.max(-Y0, view[3] - O.h, view[2] - O.w, O.far[0] - X0, 0), a = clamp((s - .5) / .3, 0, 1) * clamp(1 - out / 50, 0, 1);   // far away the map stays plain, and so does everything past the edge
+    if (a > 0) for (let j = 0; j < 5; j++) for (let i = Math.floor(X0 / 275); i <= Math.floor(view[2] / 275) && i < 14; i++) show(OWN.has(`${i}-${j}`) ? `t/${i}-${j}` : `t/sea${((i % 2) + 2) % 2}`, [i * 275, j * 280, 275.2, 280.2], a, view);   // open water is the same two pictures over and over
     if (k > 2.6) for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) show(`g/${i}${j}`, [76 + i * 176, 403 + j * 171, 1127 / 6.4, 1095 / 6.4], a, view);
     if (k > 4) for (const id in O.close) if (id === S.place || k > 5) show('p/' + id, O.close[id], 1, view);
     grid(s, odd);
     if (dim > 0 && lit) {                                                  // everything you didn't pick steps back
-      const p = new Path2D(); p.rect(O.far[0] - 90, O.far[1] - 90, O.far[2] + 180, O.far[3] + 180); for (const z of lit) p.addPath(ZONE[z] ? ZONE[z].path : z === 'ocean' ? new Path2D() : REG[z]);
+      const p = new Path2D(); p.rect(O.out[0] - 90, O.out[1] - 90, O.out[2] + 180, O.out[3] + 180); for (const z of lit) p.addPath(ZONE[z] ? ZONE[z].path : z === 'ocean' ? new Path2D() : REG[z]);
       c.save(); const land = new Path2D(); land.addPath(LAND); land.addPath(island); land.addPath(REG.beaches); c.clip(land); c.globalAlpha = dim * .58; c.fillStyle = COL.night; c.fill(p, 'evenodd'); c.restore();
       c.lineJoin = 'round'; for (const z of lit) { const q = ZONE[z] ? ZONE[z].path : REG[z]; if (!q) continue; c.globalAlpha = dim; c.lineWidth = clamp(4.6 / s, .6, 9); c.strokeStyle = COL.night; c.stroke(q); c.lineWidth *= .55; c.strokeStyle = COL.paper; c.stroke(q); } c.globalAlpha = 1;
     }
     if (odd > 0) {                                                         // the ??? tab: the whole map goes dark
-      c.globalAlpha = odd; c.fillStyle = '#1e2027'; c.fillRect(...O.far); c.fillStyle = '#30333c'; c.fill(LAND); c.strokeStyle = '#17181d'; c.lineWidth = .8; c.stroke(LAND);
+      c.globalAlpha = odd; c.fillStyle = '#1e2027'; c.fillRect(...O.out); c.fillStyle = '#30333c'; c.fill(LAND); c.strokeStyle = '#17181d'; c.lineWidth = .8; c.stroke(LAND);
       c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3.2; c.stroke(coast); c.fillStyle = '#17181d'; c.fill(island);
       for (const [z, q] of [['beaches', '#6a6d7a'], ['mountains', '#454955'], ['grassland', '#4d515e'], ['jungle', '#3a3d48'], ['swamp', '#30333c'], ['desert', '#424550']]) { c.fillStyle = q; c.fill(REG[z]); c.strokeStyle = 'rgba(23,24,29,.5)'; c.lineWidth = .7; c.stroke(REG[z]); }
       c.strokeStyle = '#1e2027'; c.lineWidth = 3.4; c.stroke(river); grid(s, 0); c.font = `900 118px ${DISPLAY}`; c.textAlign = 'center'; c.fillStyle = COL.robots; c.fillText(D.robots.name, 183 + GX, 222 + GY); c.globalAlpha = 1;
@@ -87,14 +88,14 @@ window.MAP = (() => {
   // ---------- pins ----------
   const make = (cls, label, html, go) => { const b = document.createElement('button'); b.className = cls; b.setAttribute('aria-label', label); b.innerHTML = html; b.onclick = (e) => { e.stopPropagation(); if (!moved) go(); }; over.appendChild(b); return b; };
   const PIN = {}, BIG = [], wide = {}; for (const [id, p] of Object.entries(PLACE)) { PIN[id] = make('pin' + (id === 'blast-site' ? ' blast' : ''), p.name, '<i></i><b></b>', () => on.place(id)); PIN[id].lastElementChild.textContent = p.name; }
-  for (const [n, x, y, go] of [['Grimtide', 262, 584, () => on.area('')], ['12 islands', 830, 400, () => on.area('isles')], ['Mainland', 1690, 640, () => on.area('mainland')]]) BIG.push({ x, y, b: make('far', n, `<span>${n}</span>`, go) });
+  for (const [n, x, y, go] of [['Grimtide', 262, 584, () => on.area('')], ['12 islands', 740 + EAST, 360, () => on.area('isles')], ['Mainland', 1720 + EAST, 640, () => on.area('mainland')]]) BIG.push({ x, y, b: make('far', n, `<span>${n}</span>`, go) });
   const FACES = W.faces, ROWS = Math.ceil(FACES.length / 10); let bubbles = [];
   function homes(who) {                                                    // a creature's face at every place where it lives
     for (const q of bubbles) q.b.remove(); bubbles = []; if (!who) return; const f = FACES.indexOf(who), style = f < 0 ? '' : ` style="background-position:${f % 10 / 9 * 100}% ${Math.floor(f / 10) / (ROWS - 1) * 100}%"`;
     for (const z of S.homes) { const b = ZONE[z] ? ZONE[z].box : GBOX[z] || [FULL[0] + 300, FULL[1] + 250, 40, 40], q = W.zones[z]; bubbles.push({ x: q ? q.x : b[0] + b[2] / 2, y: q ? q.y : b[1] + b[3] / 2, g: !q, b: make('cl', q ? q.name : NAME[z], `<i class="face"${style}></i>`, () => on.area(z)) }); }
   }
   function pins(s) {
-    const z = s / s0, taken = []; for (const q of BIG) { q.b.hidden = s >= .36 || !!S.homes || odd > .5; q.b.style.transform = `translate(${sx(q.x)}px,${sy(q.y)}px)`; }
+    const z = s / s0, taken = []; for (const q of BIG) { q.b.hidden = s >= .36 || !!S.homes || odd > .5; const h = (q.w = q.w || q.b.firstElementChild.offsetWidth) / 2 + 6, x = sx(q.x); q.b.style.transform = `translate(${x < -h || x > vw + h ? x : clamp(x, h, vw - h)}px,${sy(q.y)}px)`; }   // a name never sticks out at the side
     const ord = Object.keys(PIN).sort((p, q) => (q === S.place) - (p === S.place) || (PLACE[q].area === S.area) - (PLACE[p].area === S.area) || PLACE[p].name.length - PLACE[q].name.length), vis = {};
     for (const id of ord) { const p = PLACE[id], x = sx(p.x), y = sy(p.y); if (odd < .5 && !S.homes && (p.home ? z > .55 : s > .44) && x > -90 && x < vw + 90 && y > -20 && y < vh + 60) vis[id] = [x, y]; }
     for (const id of ord) {
@@ -155,7 +156,7 @@ window.MAP = (() => {
   const base = () => { s0 = Math.min(vw / (FULL[2] * 1.02), Math.max(80, vh - pad()) / (FULL[3] * 1.02)); MAX = Math.max(4.6, s0 * 2.6); };
   const size = () => {
     const r = box.getBoundingClientRect(); if (!r.width) return; const first = vw === 1, stay = !first && Math.abs(r.width - vw) < 1; vw = r.width; vh = r.height; dpr = Math.min(devicePixelRatio || 1, 2.5); cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
-    all = Math.max(Math.min(vw / O.w, vh / O.h), vw / O.far[2], vh / O.far[3]); base(); if (first || !stay) fly(goal(), true); else { hold(); draw(); }
+    all = Math.max(Math.min(vw / O.w, vh / O.h), vw / O.out[2], vh / O.out[3]); base(); if (first || !stay) fly(goal(), true); else { hold(); draw(); }
   };
   new ResizeObserver(size).observe(box); if (document.fonts) document.fonts.ready.then(() => { for (const k in wide) delete wide[k]; draw(); });
   return {
