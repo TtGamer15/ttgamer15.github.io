@@ -151,7 +151,7 @@ window.GRIMTIDE = {
     charth: { name: 'Charth', area: 'jungle', short: 'Leafy raptor that bounces', clue: 'Leafy raptor with a whip for a tail', img: 'creatures/charth', size: '0.97 m at the shoulder, 1.49 m to the tips of its horns',
       text: 'It looks like part of the forest: a maple leaf crest, wings of long leaves, grass whiskers and a whip for a tail. It bounces along on its grasshopper legs and leaves you alone, until somebody provokes it.' },
     volantrex: { name: 'Volantrex', area: 'mountains', short: 'Giant flyer with a very long bill', clue: 'Four sails of skin and one giant bill', img: 'creatures/volantrex', size: '2.96 m tall, about 5.9 m across the wings',
-      text: 'Four sails of skin and one very long bill full of teeth. It hangs over the cliffs without a single wingbeat, folds its neck and drops. If a shadow passes over you twice, start running.' },
+      text: 'Four sails of skin and one very long bill full of teeth. It hangs over the cliffs without a single wingbeat, folds its neck and drops. If a shadow passes over you twice, start running. Whatever it catches gets carried all the way up to its nest.' },
     voliena: { name: 'Voliena', area: 'jungle', short: 'Dragon-like bird with a horn on its nose', clue: 'Bat wings, feathered belly, nose horn', img: 'creatures/voliena', size: '2.14 m tall, about 2 m across the wings',
       text: 'Bat wings, a feathered belly and a row of blue-green spikes from its nose to the back of its head. It spreads its arms to look bigger than it is. It is already big enough.' },
     mallocaw: { name: 'Mallocaw', area: 'swamp', short: 'Tall wading bird that can\u2019t fly', clue: 'Has a hammer for a head', img: 'creatures/mallocaw', size: '3.24 m tall',
